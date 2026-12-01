@@ -8,6 +8,7 @@
 |:---|:---|:---|
 | 🎯 靶点调研报告生成器 | `tools/target-info/target.html` | PWA Web 应用，多数据源整合，AI 智能分析，一键生成报告 |
 | 🧬 蛋白质分析工具集 | `tools/protein-analyse/index.html` | PWA：分子量/pI（支持 **FASTA 批量 pI**）/KD 疏水性/A280 浓度/摩尔换算 + 常用生物参考手册（密码子/氨基酸/核酸定量/缓冲液/抗生素/标签/酶切/单位/荧光蛋白/**引物 Tm**） + 密码子优化（7 物种 CAI、酶切位点排除），离线计算 |
+| 🧬 **抗体工程化改造培训手册** | `tools/antibody-engineering/index.html` | PWA：抗体结构与 **IMGT/Kabat** 编号（可交互切换）、人源化（噬菌体展示 + CDR 移植/WeMol/BioPhi/本地流水线）、亲和力成熟（Golden Gate/淘选/引物）、ProteinMPNN/ThermoMPNN、工具导航 |
 | 免疫靶点关系图谱 | `tools/immune-target-map/index.html` | 检查点/共刺激、先天/代谢、细胞因子与趋化因子的交互网络、证据卡与药物表，单文件离线，支持 PWA 安装 |
 | 🧹 精准数据清理工具 | `clear.html` | Web 应用，数据清理与标准化 |
 | 🧬 BsaI 酶切位点重复分析 | `tools/maturation/bsaitest.html` | 4-mer 在 BsaI 位点数据库中的出现频率分析 |
@@ -62,6 +63,24 @@ open tools/target-info/target.html  # macOS
 - ✅ 默认 metric tags 仅 `design` + 条件类，避免 422
 - ✅ CDR 长度范围控制 (`--cdr-length-range`)
 - ✅ API key 自动脱敏，不落盘
+
+---
+
+## 🧬 抗体工程化改造培训手册 (PWA)
+
+`tools/antibody-engineering/index.html` - 单文件离线 PWA，面向研发培训与项目评审，无构建、无 CDN。
+
+**核心内容**：
+- 抗体结构与 **IMGT/Kabat/Chothia/AbM** 编号分区（可交互切换），以及编号在工程化与 QC 中的选择
+- **抗体人源化**：实验筛选（germline 比对 → 简并碱基 → 噬菌体建库淘选 → 测序决策 → 回复突变/保留人源）与计算设计（CDR 移植四步）；**WeMol / BioPhi / 本地 Humanization** 三方案的原理、流程与对比
+- **人源度与结构 QC**：germline/CVI/OASis/Sapiens、CDR-RMSD、pLDDT、pI/PTM/聚集与可开发性清单
+- **亲和力成熟**：虚拟设计、CDR 简并库、**Golden Gate** 建库、多轮淘选；`tools/maturation/` 引物工具
+- **ProteinMPNN / ThermoMPNN**：消息传递/自回归序列设计、ΔΔG 稳定性预测与抗体改造应用
+- 工具导航：蛋白分析、抗体编号、MSA、建库引物、结构/设计/靶点资源
+
+```bash
+node tools/antibody-engineering/tests/run.js   # 零依赖结构/PWA/链接校验
+```
 
 ---
 

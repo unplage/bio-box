@@ -1,0 +1,33 @@
+{
+  "name": "抗体工程化改造 · Antibody Engineering Handbook",
+  "short_name": "抗体工程化",
+  "description": "抗体结构与 IMGT/Kabat 编号、抗体人源化（噬菌体展示与 CDR 移植/WeMol/BioPhi/本地流水线）、亲和力成熟（虚拟设计、Golden Gate 建库、噬菌体淘选）、ProteinMPNN/ThermoMPNN 与工具导航。",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f3f6fb",
+  "theme_color": "#1d4ed8",
+  "categories": ["science", "medical", "education"],
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
