@@ -68,7 +68,7 @@ open tools/target-info/target.html  # macOS
 
 ## 🧬 抗体工程化改造培训手册 (PWA)
 
-`tools/antibody-engineering/index.html` - 单文件离线 PWA，面向研发培训与项目评审，无构建、无 CDN。
+`tools/antibody-engineering/index.html` - 单文件离线 PWA，面向研发培训与项目评审，无构建、无 CDN；支持目录搜索、键盘导航、示意图放大与打印讲义。
 
 **核心内容**：
 - 抗体结构与 **IMGT/Kabat/Chothia/AbM** 编号分区（可交互切换），以及编号在工程化与 QC 中的选择

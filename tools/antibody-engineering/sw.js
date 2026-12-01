@@ -1,13 +1,17 @@
 "use strict";
 const CACHE_PREFIX = "antibody-engineering-";
-const CACHE = CACHE_PREFIX + "v2";
+const CACHE = CACHE_PREFIX + "v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./icon.svg",
+  "./icon-180.png",
   "./icon-192.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./icon-maskable-192.png",
+  "./icon-maskable-512.png",
+  "./favicon.ico"
 ];
 
 self.addEventListener("install", (e) => {

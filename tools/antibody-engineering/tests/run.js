@@ -41,17 +41,22 @@ test("manifest: PWA 基本字段", () => {
   assert.ok(manifest.name && manifest.short_name);
   assert.ok(Array.isArray(manifest.icons) && manifest.icons.length > 0);
   assert.ok(manifest.icons.some((i) => i.src === "icon.svg"));
+  assert.ok(manifest.icons.some((i) => i.src === "icon-180.png" && i.sizes === "180x180"));
   assert.ok(manifest.icons.some((i) => i.src === "icon-192.png" && i.sizes === "192x192"));
   assert.ok(manifest.icons.some((i) => i.src === "icon-512.png" && i.sizes === "512x512"));
+  assert.ok(manifest.icons.some((i) => i.src === "icon-maskable-192.png" && i.purpose === "maskable"));
+  assert.ok(manifest.icons.some((i) => i.src === "icon-maskable-512.png" && i.purpose === "maskable"));
 });
 
 test("sw: 缓存前缀与核心资源", () => {
   assert.ok(sw.includes('CACHE_PREFIX = "antibody-engineering-"'));
-  assert.ok(sw.includes('"./index.html"'));
-  assert.ok(sw.includes('"./manifest.json"'));
-  assert.ok(sw.includes('"./icon.svg"'));
-  assert.ok(sw.includes('"./icon-192.png"'));
-  assert.ok(sw.includes('"./icon-512.png"'));
+  for (const asset of [
+    '"./index.html"', '"./manifest.json"', '"./icon.svg"',
+    '"./icon-180.png"', '"./icon-192.png"', '"./icon-512.png"',
+    '"./icon-maskable-192.png"', '"./icon-maskable-512.png"', '"./favicon.ico"'
+  ]) {
+    assert.ok(sw.includes(asset), "缺少缓存资源 " + asset);
+  }
   assert.ok(sw.includes("self.addEventListener(\"install\""));
   assert.ok(sw.includes("self.addEventListener(\"fetch\""));
 });
@@ -62,7 +67,11 @@ test("icon: 有效 SVG", () => {
 });
 
 test("icon: PNG 文件有效", () => {
-  for (const [name, size] of [["icon-192.png", 192], ["icon-512.png", 512]]) {
+  const files = [
+    ["icon-180.png", 180], ["icon-192.png", 192], ["icon-512.png", 512],
+    ["icon-maskable-192.png", 192], ["icon-maskable-512.png", 512]
+  ];
+  for (const [name, size] of files) {
     const buf = fs.readFileSync(path.join(DIR, name));
     assert.deepStrictEqual(Array.from(buf.subarray(0, 8)), [137, 80, 78, 71, 13, 10, 26, 10], name + " 不是 PNG");
     const w = buf.readUInt32BE(16);
@@ -70,6 +79,7 @@ test("icon: PNG 文件有效", () => {
     assert.strictEqual(w, size, name + " 宽度错误");
     assert.strictEqual(h, size, name + " 高度错误");
   }
+  assert.ok(fs.existsSync(path.join(DIR, "favicon.ico")), "缺少 favicon.ico");
 });
 
 test("html: 关键章节 id 齐全", () => {
@@ -130,6 +140,17 @@ test("html: 内联脚本语法有效", () => {
 
 test("html: 注册 Service Worker", () => {
   assert.ok(html.includes('navigator.serviceWorker.register("sw.js")'));
+});
+
+test("html: 交互增强钩子齐备", () => {
+  assert.ok(html.includes('rel="apple-touch-icon" href="icon-180.png"'));
+  assert.ok(html.includes('id="tocSearch"'));
+  assert.ok(html.includes('id="printRibbons"'));
+  assert.ok(html.includes('id="printBtn"'));
+  assert.ok(html.includes('id="case-4d5"'), "缺少 4D5 案例章节");
+  for (const hook of ["renderPrintRibbons", "openLightbox", "filterToc", "beforeprint", "table-hint"]) {
+    assert.ok(html.includes(hook), "缺少交互钩子 " + hook);
+  }
 });
 
 test("html: 四套编号方案齐备", () => {
