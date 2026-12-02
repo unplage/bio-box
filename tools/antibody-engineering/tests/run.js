@@ -89,7 +89,7 @@ test("html: 关键章节 id 齐全", () => {
     "humanization", "hum-routes", "hum-phage", "hum-graft",
     "tool-wemol", "tool-biophi", "tool-local", "tool-compare", "hum-qc", "hum-toolchain",
     "maturation", "mat-virtual", "mat-phage", "mat-goldengate", "mat-primers",
-    "mpnn", "thermompnn", "mpnn-antibody",
+    "mpnn", "thermompnn", "mpnn-antibody", "rfdiffusion", "esm",
     "tools", "tools-external", "tools-choice",
     "glossary", "references"
   ];

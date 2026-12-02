@@ -367,8 +367,10 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       <li><a href="#mat-goldengate">Golden Gate 建库</a></li>
       <li><a href="#mat-primers">引物设计工具</a></li>
       <li class="grp">03 · AI 序列设计</li>
+      <li><a href="#rfdiffusion">RFdiffusion 与骨架生成</a></li>
       <li><a href="#mpnn">ProteinMPNN 原理</a></li>
       <li><a href="#thermompnn">ThermoMPNN 与稳定性</a></li>
+      <li><a href="#esm">ESM 序列模型</a></li>
       <li><a href="#mpnn-antibody">在抗体改造中的应用</a></li>
       <li class="grp">04 · 工具导航</li>
       <li><a href="#tools">站内与仓库工具</a></li>
@@ -1104,6 +1106,24 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <h2>虚拟亲和力成熟：先计算，再验证<span class="en">Computational affinity maturation at a glance</span></h2>
       </div>
       <p class="lead">虚拟成熟不能代替实验，它的作用是把有限的实验通量集中在更可能成功的位点与组合上。通常与实验筛选串联使用：计算提出候选位点/序列，实验建库验证。</p>
+
+      <h3>1. 基于抗原-抗体复合物结构的虚拟成熟</h3>
+      <p>前提是有一个可用的复合物结构：晶体、冷冻电镜，或经过实验约束校验的高置信度模型。流程一般先定义界面与 paratope/epitope，找出对抗原接触贡献大的热点残基（SDR），再在热点及邻近位点做饱和突变扫描，用 FoldX/Rosetta ΔΔG、MM/GBSA 或短程 MD 评估结合变化，最后挑单点和组合候选做表达与 SPR/BLI 验证。结构路线的优势是能直接看界面，但结果高度依赖结构质量与采样，对抗体 CDR 的柔性、水网络和构象重排尤其敏感。</p>
+
+      <h3>2. 不依赖受体结构的策略</h3>
+      <p>当靶点结构未知、复合物模型不可靠，或不想被单一对接构象限制时，可以只用抗体序列或抗体结构做候选生成与排序。常见做法包括：抗体语言模型（IgLM、Sapiens）补全或生成 CDR；蛋白语言模型（ESM-2）与逆折叠模型（ProteinMPNN、ESM-IF、AntiFold）评估序列-结构兼容性；利用天然 repertoire、体细胞突变模式和已有突变扫描数据训练排序器；再结合 CDR 简并库做实验筛选。这类策略不直接计算抗原-抗体结合能，更适合扩大候选空间和排序，不能替代结合实验。</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>路线</th><th>前提</th><th>常用方法</th><th>适合</th><th>主要风险</th></tr></thead>
+          <tbody>
+            <tr><td>基于复合物结构</td><td>晶体/冷冻电镜结构，或经过验证的高置信度模型</td><td>界面热点、饱和突变扫描、FoldX/Rosetta ΔΔG、MM/GBSA、MD</td><td>界面清晰、结构可靠、需要解释突变效应</td><td>结构误差、CDR 柔性、构象重排、水网络</td></tr>
+            <tr><td>不依赖受体结构</td><td>抗体序列或抗体结构；可选的 repertoire/突变数据</td><td>IgLM/Sapiens、ESM-2、ProteinMPNN/ESM-IF/AntiFold、简并库设计</td><td>靶点结构未知、需要扩大候选空间、快速排序</td><td>不直接计算结合能，排序偏差，需实验验证</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>3. 常用计算手段</h3>
       <div class="grid g2">
         <div class="card">
           <h4 style="margin-top:0">结构/能量方法</h4>
@@ -1123,6 +1143,10 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
             <li><strong>组合策略：</strong>AI 生成候选 → 结构过滤 → 实验建库。</li>
           </ul>
         </div>
+      </div>
+      <div class="callout tip" style="margin-top:14px">
+        <b class="lbl">两条路线怎么配合</b>
+        <p>有可靠复合物结构时，先用结构路线定位热点、解释突变效应；没有靶点结构或需要更大探索空间时，用不依赖受体结构的模型生成和排序候选。两条路线可以共用同一批表达与结合实验，最后以亲和力、稳定性和可开发性数据收敛。</p>
       </div>
       <div class="callout warn" style="margin-top:14px">
         <b class="lbl">局限</b>
@@ -1294,6 +1318,42 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       </div>
     </section>
 
+    <section class="section" id="rfdiffusion">
+      <div class="section-head">
+        <span class="kicker a">03 · 骨架生成</span>
+        <h2>RFdiffusion：从噪声生成蛋白骨架<span class="en">Diffusion models for protein backbone design</span></h2>
+      </div>
+      <p class="lead">RFdiffusion（Watson 等，Nature 2023）把扩散模型用在蛋白质主链坐标上。训练时学习如何从带噪结构恢复天然结构；生成时从随机噪声出发，逐步去噪，得到一条新的主链。它和 ProteinMPNN 的方向相反：RFdiffusion 先给出骨架，再由序列模型决定用什么氨基酸实现这个骨架。</p>
+      <div class="grid g2">
+        <div class="card">
+          <h4 style="margin-top:0">能做什么</h4>
+          <ul style="margin:8px 0 0 18px;font-size:.86rem;line-height:1.8;color:#40536e">
+            <li><strong>de novo binder：</strong>以靶点表面为条件，生成可能结合该表位的骨架；</li>
+            <li><strong>motif scaffolding：</strong>固定已知功能 motif，生成能承载它的新骨架；</li>
+            <li><strong>对称与寡聚：</strong>按指定对称性生成多聚体骨架；</li>
+            <li><strong>CDR / loop 重设计：</strong>在抗体骨架上生成新的 loop 构象，再交给序列模型补全。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0">在抗体项目中的位置</h4>
+          <ul style="margin:8px 0 0 18px;font-size:.86rem;line-height:1.8;color:#40536e">
+            <li>适合没有现成抗体、需要从头探索结合模式的场景；</li>
+            <li>生成的骨架不含序列，必须接 ProteinMPNN、ESM-IF 等做序列设计；</li>
+            <li>候选需经结构预测、界面打分、clash 与几何检查后再表达；</li>
+            <li>CDR 区域柔性大，成功率通常低于规则骨架，需要更多采样与筛选。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout tip">
+        <b class="lbl">和 ProteinMPNN 的分工</b>
+        <p>RFdiffusion 负责生成骨架，ProteinMPNN 负责填序列，ESM 或 AntiFold 负责给候选打分。三步串起来才是完整的设计流程；单独看任何一步，都不能说明分子能表达、能折叠或能结合。</p>
+      </div>
+      <div class="callout warn">
+        <b class="lbl">边界</b>
+        <p>RFdiffusion 生成的是主链，不保证可折叠、可表达或可结合；它也不是抗体专用模型，CDR 的序列与结构约束需要额外处理。实际项目里通常要生成大量骨架，再用结构与序列模型过滤，最后靠实验验证。</p>
+      </div>
+    </section>
+
     <section class="section" id="mpnn">
       <div class="section-head">
         <span class="kicker a">03 · AI 序列设计</span>
@@ -1399,12 +1459,55 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       </div>
     </section>
 
+    <section class="section" id="esm">
+      <div class="section-head">
+        <span class="kicker a">03 · 序列模型</span>
+        <h2>ESM 系列：序列表示、生成与打分<span class="en">Protein language models for sequence design and scoring</span></h2>
+      </div>
+      <p class="lead">ESM 是 Meta 开源的一组蛋白质语言模型。核心思路是把海量蛋白序列当作“语言”来训练：模型从序列中学习氨基酸之间的上下文规律，得到每个位点的表示或概率。不同成员用途不同：ESM-2 偏序列理解与生成，ESM-IF 做逆折叠打分，ESMFold 用 ESM-2 的表示预测结构，ESM3 则把序列、结构和功能放进同一个生成模型。</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>模型</th><th>输入</th><th>输出 / 用途</th><th>抗体场景</th></tr></thead>
+          <tbody>
+            <tr><td>ESM-2</td><td>氨基酸序列</td><td>逐位表示、序列概率；可做掩码补全与突变打分</td><td>CDR 补全、变体打分、embedding 聚类</td></tr>
+            <tr><td>ESM-IF1</td><td>蛋白 / 抗体结构</td><td>给定结构的序列概率（逆折叠）</td><td>评估 CDR 或框架序列与结构的兼容性</td></tr>
+            <tr><td>ESMFold</td><td>氨基酸序列</td><td>结构预测与 pLDDT</td><td>快速初筛、为设计候选出结构</td></tr>
+            <tr><td>ESM3</td><td>序列 / 结构 / 功能条件</td><td>多模态生成</td><td>探索新序列与骨架，需结合抗体专用模型复核</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid g2">
+        <div class="card">
+          <h4 style="margin-top:0">怎么用</h4>
+          <ul style="margin:8px 0 0 18px;font-size:.86rem;line-height:1.8;color:#40536e">
+            <li><strong>掩码补全：</strong>遮住 CDR 或特定位点，让模型给出候选残基，用于生成或补齐序列；</li>
+            <li><strong>突变打分：</strong>比较突变前后序列的似然，作为“像不像天然蛋白”的排序信号；</li>
+            <li><strong>结构兼容性：</strong>用 ESM-IF 给 ProteinMPNN 或 RFdiffusion 的候选打分；</li>
+            <li><strong>表示学习：</strong>用 ESM-2 embedding 做聚类、去冗余或训练下游预测器。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0">局限</h4>
+          <ul style="margin:8px 0 0 18px;font-size:.86rem;line-height:1.8;color:#40536e">
+            <li>通用蛋白模型不专门理解抗体，CDR3 多样性与体细胞突变会带来偏差；</li>
+            <li>序列似然高不等于亲和力高，也不等于可开发性好；</li>
+            <li>生成结果需要结构过滤与人源度、PTM、免疫原性复核；</li>
+            <li>抗体任务可优先考虑 IgLM、Sapiens、AntiFold 等专用模型，再用 ESM 做补充。</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout key">
+        <b class="lbl">和 RFdiffusion / ProteinMPNN 的呼应</b>
+        <p>一条常见链路是：RFdiffusion 生成骨架 → ProteinMPNN 或 ESM-IF 设计并评分序列 → ESM-2 或抗体专用模型做序列似然与结构兼容性排序 → 结构预测与实验验证。每一步都只是候选生成器或过滤器，最终仍以表达、结合和稳定性数据为准。</p>
+      </div>
+    </section>
+
     <section class="section" id="mpnn-antibody">
       <div class="section-head">
         <span class="kicker a">03 · 抗体应用</span>
-        <h2>把 ProteinMPNN / ThermoMPNN 用在抗体改造上<span class="en">Practical antibody workflows</span></h2>
+        <h2>把 RFdiffusion、ProteinMPNN 与 ESM 用在抗体改造上<span class="en">Practical antibody workflows</span></h2>
       </div>
-      <p class="lead">在抗体项目中，MPNN 类工具通常不会单独使用，而是放在“结构 → 设计 → 过滤 → 实验”这条流程里。下面列出四类常见的用法。</p>
+      <p class="lead">在抗体项目中，RFdiffusion、MPNN 与 ESM 类工具通常不会单独使用，而是放在“骨架 → 序列 → 过滤 → 实验”这条流程里。下面列出四类常见的用法。</p>
       <div class="grid g2">
         <div class="card" style="border-top:4px solid var(--blue)">
           <span class="tag blue">场景 1</span>
@@ -1430,9 +1533,9 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
 
       <h4 style="margin-top:20px">典型设计流程</h4>
       <div class="flow">
-        <div class="flow-step"><span class="n">1</span><b>拿结构</b><span>晶体/冷冻电镜/AF3，检查 pLDDT 与界面</span></div>
+        <div class="flow-step"><span class="n">1</span><b>结构/骨架</b><span>晶体/冷冻电镜/AF3，或 RFdiffusion 生成骨架</span></div>
         <div class="flow-step"><span class="n">2</span><b>定位点</b><span>CDR、框架表面、PTM、界面</span></div>
-        <div class="flow-step"><span class="n">3</span><b>MPNN 设计</b><span>固定关键残基，采样多条序列</span></div>
+        <div class="flow-step"><span class="n">3</span><b>序列设计</b><span>ProteinMPNN / ESM-IF，固定关键残基</span></div>
         <div class="flow-step"><span class="n">4</span><b>过滤</b><span>人源度/PTM/ΔΔG/结构 clash</span></div>
         <div class="flow-step"><span class="n">5</span><b>表达验证</b><span>亲和力、稳定性、聚集</span></div>
         <div class="flow-step"><span class="n">6</span><b>回流</b><span>数据更新模型/规则</span></div>
@@ -1442,17 +1545,19 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <table>
           <thead><tr><th>模型</th><th>输入</th><th>输出/用途</th><th>抗体场景</th></tr></thead>
           <tbody>
+            <tr><td>RFdiffusion</td><td>靶点结构 / motif / 对称条件</td><td>主链骨架</td><td>de novo binder、CDR/loop 重设计</td></tr>
             <tr><td>ProteinMPNN</td><td>主链结构 + 设计位点</td><td>序列（可采样）</td><td>CDR 生成、框架稳定化、去 PTM</td></tr>
             <tr><td>LigandMPNN</td><td>结构 + 配体/抗原原子</td><td>考虑配体环境的序列</td><td>界面附近设计、保留结合</td></tr>
             <tr><td>ThermoMPNN</td><td>结构 + 突变</td><td>ΔΔG</td><td>稳定性扫描、回复突变评估</td></tr>
             <tr><td>AntiFold / ESM-IF</td><td>蛋白/抗体结构</td><td>逆折叠概率/序列</td><td>CDR/框架设计排序（AntiFold 抗体专用）</td></tr>
+            <tr><td>ESM-2 / ESM3</td><td>序列或序列/结构/功能条件</td><td>序列概率、生成、embedding</td><td>CDR 补全、变体打分、候选探索</td></tr>
             <tr><td>IgLM / Sapiens</td><td>序列上下文</td><td>CDR 补全/人源度</td><td>CDR 生成、人源化评估</td></tr>
           </tbody>
         </table>
       </div>
       <div class="callout key">
         <b class="lbl">工程原则</b>
-        <p><strong>MPNN 负责“可行序列”，实验负责“真实功能”。</strong>本机配套模块把这套思路做成串联：结构条件序列生成 → 稳定性预测过滤 → PTM/免疫原性/可开发性交叉复核；最后才进入表达验证。设计时固定 Cys、避免新增强 PTM、限制在人源 germline 附近采样；对每条候选记录模型版本、设计位点与过滤阈值，保证可复现。</p>
+        <p><strong>模型负责生成候选，实验负责确认真实功能。</strong>RFdiffusion、ProteinMPNN、ESM 等环节可以串联：骨架生成 → 序列设计 → 稳定性预测与 PTM/免疫原性/可开发性过滤；最后才进入表达验证。设计时固定 Cys、避免新增强 PTM、限制在人源 germline 附近采样；对每条候选记录模型版本、设计位点与过滤阈值，保证可复现。</p>
       </div>
     </section>
 
@@ -1651,6 +1756,8 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
 
       <h3>AI 设计</h3>
       <details class="gloss"><summary>ProteinMPNN</summary><div class="body">结构条件的序列设计模型：主链几何 → 残基图 → 消息传递编码 → 随机顺序自回归解码。优化“序列-结构兼容性”，不直接预测亲和力。</div></details>
+      <details class="gloss"><summary>RFdiffusion</summary><div class="body">基于扩散模型的蛋白骨架生成方法：从噪声逐步去噪得到主链，可按靶点、motif、对称性等条件生成。输出不含序列，需接 ProteinMPNN、ESM-IF 等序列设计模型。</div></details>
+      <details class="gloss"><summary>ESM / ESM-2 / ESM-IF</summary><div class="body">ESM 是蛋白质语言模型系列。ESM-2 从序列学习表示与概率，可做掩码补全和突变打分；ESM-IF 做结构条件下的逆折叠打分；ESMFold 用 ESM-2 表示预测结构；ESM3 为序列、结构、功能的多模态生成模型。</div></details>
       <details class="gloss"><summary>ThermoMPNN</summary><div class="body">把 ProteinMPNN 的结构表征迁移到 ΔΔG 预测，输入结构 + 突变，输出稳定性变化；适合框架稳定化与突变扫描，不等同于亲和力预测。</div></details>
       <details class="gloss"><summary>ΔΔG</summary><div class="body">突变导致的折叠自由能变化。ThermoMPNN 中负值表示稳定化、正值表示去稳定；其他工具可能采用相反符号，报告中须注明定义与阈值。应结合结构、实验与多模型共识解读。</div></details>
       <details class="gloss"><summary>逆折叠（inverse folding）</summary><div class="body">已知结构反推序列的任务。ProteinMPNN、ESM-IF、AntiFold 等属于此类；与“正向折叠预测”方向相反。</div></details>
@@ -1675,6 +1782,10 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <li><b>Adolf-Bryfogle J, Xu Q, North B, Lehmann A, Dunbrack RL Jr.</b> PyIgClassify: a database of antibody CDR structural classifications. <i>Nucleic Acids Res.</i> 2015;43(Database issue):D432–D438.</li>
         <li><b>Dauparas J, Anishchenko I, Bennett N, et al.</b> Robust deep learning-based protein sequence design using ProteinMPNN. <i>Science.</i> 2022;378(6615):49–56.</li>
         <li><b>Dieckhaus H, Brocidiacono M, Randolph NZ, Kuhlman B.</b> Transfer learning to leverage larger datasets for improved prediction of protein stability changes (ThermoMPNN). <i>Proc Natl Acad Sci USA.</i> 2024;121(6):e2314853121.</li>
+        <li><b>Watson JL, Juergens D, Bennett NR, et al.</b> De novo design of protein structure and function with RFdiffusion. <i>Nature.</i> 2023;620(7976):1089–1100.</li>
+        <li><b>Lin Z, Akin H, Rao R, et al.</b> Evolutionary-scale prediction of atomic-level protein structure with a language model. <i>Science.</i> 2023;379(6637):1123–1130.</li>
+        <li><b>Hsu C, Verkuil R, Liu J, et al.</b> Learning inverse folding from millions of predicted structures. <i>Proc Mach Learn Res.</i> 2022;162:8946–8970.</li>
+        <li><b>Hayes T, Rao R, Akin H, et al.</b> Simulating 500 million years of evolution with a language model. <i>Science.</i> 2025;387(6736):850–858.</li>
         <li><b>Jumper J, Evans R, Pritzel A, et al.</b> Highly accurate protein structure prediction with AlphaFold. <i>Nature.</i> 2021;596(7873):583–589.</li>
         <li><b>Abramson J, Adler J, Dunger J, et al.</b> Accurate structure prediction of biomolecular interactions with AlphaFold 3. <i>Nature.</i> 2024;630(8016):493–500.</li>
         <li><b>Ewert S, Honegger A, Plückthun A.</b> Stability improvement of antibodies for extracellular and intracellular applications: CDR grafting to stable frameworks and structure-based framework engineering. <i>Methods.</i> 2004;34(2):184–199.</li>
