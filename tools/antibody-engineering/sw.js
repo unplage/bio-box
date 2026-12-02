@@ -1,6 +1,6 @@
 "use strict";
 const CACHE_PREFIX = "antibody-engineering-";
-const CACHE = CACHE_PREFIX + "v4";
+const CACHE = CACHE_PREFIX + "v6";
 const ASSETS = [
   "./",
   "./index.html",

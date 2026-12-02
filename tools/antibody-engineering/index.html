@@ -308,7 +308,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       <div>
         <div class="brandline"><span class="dot"></span> Bio-Box · Antibody Engineering</div>
         <h1>抗体工程化改造<small>From sequence annotation to humanization &amp; affinity maturation</small></h1>
-        <p class="sub">一份面向研发与培训的抗体工程手册：先把结构与编号讲清楚，再系统拆解人源化、亲和力成熟与 AI 序列设计，最后给出可落地的工具链与 QC 清单。科学为骨、流程为线、配图为桥。</p>
+        <p class="sub">面向研发与培训的抗体工程手册。内容从结构与编号讲起，随后是人源化、亲和力成熟和 AI 序列设计，末尾附常用工具与 QC 清单。</p>
       </div>
       <div class="hero-side">
         <strong id="readTime">— 分钟</strong>
@@ -391,16 +391,16 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <span class="kicker">开篇 · Overview</span>
         <h2>如何使用本手册<span class="en">A map of the antibody engineering workflow</span></h2>
       </div>
-      <p class="lead">抗体工程不是“改几个氨基酸”，而是一条从<strong>序列注释</strong>到<strong>分子设计</strong>、再到<strong>实验验证</strong>的闭环。编号体系决定我们如何谈论位置，人源化决定分子能否进入人体，亲和力成熟决定它是否足够有效，AI 序列设计则在有限的实验通量下扩大搜索空间。</p>
+      <p class="lead">抗体工程要处理的不只是几个氨基酸的替换，还包括序列注释、分子设计和实验验证这一整套流程。编号体系提供讨论位置的共同语言；人源化关系到分子能否用于人体；亲和力成熟决定药效是否够用；AI 序列设计则是在实验通量有限时扩大候选范围。</p>
       <div class="grid g4">
         <div class="card"><span class="tag blue">00 基础</span><h4 style="margin-top:8px">先把坐标对齐</h4><p class="small muted">抗体结构、CDR/FR、IMGT 与 Kabat 编号，以及它们在人源化与 QC 中的分工。</p></div>
         <div class="card"><span class="tag teal">01 人源化</span><h4 style="margin-top:8px">降低免疫原性</h4><p class="small muted">实验筛选（噬菌体展示）与计算设计（CDR 移植 + 回复突变）两条路线，含三套工具详述。</p></div>
-        <div class="card"><span class="tag violet">02 亲和力成熟</span><h4 style="margin-top:8px">把亲和力做上去</h4><p class="small muted">虚拟突变扫描 + CDR 简并库 + Golden Gate 建库 + 多轮淘选与测序。</p></div>
+        <div class="card"><span class="tag violet">02 亲和力成熟</span><h4 style="margin-top:8px">提高亲和力</h4><p class="small muted">虚拟突变扫描 + CDR 简并库 + Golden Gate 建库 + 多轮淘选与测序。</p></div>
         <div class="card"><span class="tag amber">03 AI 设计</span><h4 style="margin-top:8px">扩大搜索空间</h4><p class="small muted">ProteinMPNN / ThermoMPNN 的结构条件序列设计与稳定性预测。</p></div>
       </div>
       <div class="callout key" style="margin-top:18px">
         <b class="lbl">核心逻辑</b>
-        <p><strong>编号 → 注释 → 设计 → 建库/建模 → 淘选/计算筛选 → 测序/结构验证 → 决策。</strong>每一步都要能回到“哪个位置、为什么改、怎么验证”，否则实验数据无法沉淀为可复用的设计规则。</p>
+        <p><strong>编号 → 注释 → 设计 → 建库/建模 → 淘选/计算筛选 → 测序/结构验证 → 决策。</strong>每一步都要能回答“哪个位置、为什么改、怎么验证”，否则实验数据很难变成下次能用的设计规则。</p>
       </div>
       <div class="callout warn">
         <b class="lbl">阅读约定</b>
@@ -489,7 +489,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       </div>
 
       <h3>可变区：框架（FR）与互补决定区（CDR）</h3>
-      <p>可变域折叠为免疫球蛋白 β 夹心结构：朝向抗原的一端由 <strong>6 个 CDR</strong>（VH 的 CDR1/2/3 + VL 的 CDR1/2/3）构成结合面，其余部分为<strong>4 个框架区</strong>（FR1–FR4），负责维持折叠、域间 packing 与 CDR 构象。FR 不是“无用的支架”——它通过 Vernier 残基、VH/VL 界面和 canonical 残基间接决定 CDR 的几何。</p>
+      <p>可变域折叠为免疫球蛋白 β 夹心结构：朝向抗原的一端由 <strong>6 个 CDR</strong>（VH 的 CDR1/2/3 + VL 的 CDR1/2/3）构成结合面，其余部分为<strong>4 个框架区</strong>（FR1–FR4），负责维持折叠、域间 packing 与 CDR 构象。FR 并非只是支架，它通过 Vernier 残基、VH/VL 界面和 canonical 残基间接影响 CDR 的几何。</p>
       <div class="figure">
         <svg viewBox="0 0 900 170" role="img" aria-label="重链与轻链可变区的 FR/CDR 线性排布">
           <text x="10" y="28" font-size="13" font-weight="700" fill="#334155">VH</text>
@@ -530,9 +530,9 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <span class="kicker">00 · 编号与分区</span>
         <h2>IMGT 与 Kabat：两套坐标，各司其职<span class="en">Numbering schemes and CDR definitions</span></h2>
       </div>
-      <p class="lead">抗体序列长度天然不齐：CDR3 可以从几个残基到二十几个残基，CDR1/CDR2 也有插入。若直接按“第 82 位”交流，不同抗体之间根本无法对齐。编号体系的作用，就是给每个残基一个<strong>跨分子可比的位置标签</strong>，允许空位（gap）与插入（insertion code），从而让 germline 比对、CDR 边界、回复突变和结构分析使用同一套语言。</p>
+      <p class="lead">抗体序列长度并不一致：CDR3 短的只有几个残基，长的可到二十几个，CDR1/CDR2 也常有插入。直接按“第 82 位”交流，不同抗体之间很难对齐。编号体系给每个残基一个<strong>跨分子可比的位置标签</strong>，允许空位（gap）与插入（insertion code），使 germline 比对、CDR 边界、回复突变和结构分析可以共用同一套位置约定。</p>
 
-      <h3>IMGT 编号：为免疫遗传学而生的统一坐标</h3>
+      <h3>IMGT 编号：免疫遗传学的统一坐标</h3>
       <p>IMGT（the international ImMunoGeneTics information system）编号基于 IMGT-ONTOLOGY，为 Ig、TCR、MHC 等免疫受体提供统一的 V 域坐标。V 域使用 <strong>1–128</strong> 位，其中 4 个高度保守的锚点（anchor）是比对的核心：</p>
       <div class="grid g4">
         <div class="card" style="text-align:center"><span class="tag blue">锚点</span><h4 style="margin:6px 0 0">23</h4><p class="tiny muted">半胱氨酸 C23</p></div>
@@ -543,10 +543,10 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       <p><strong>IMGT 分区：</strong>FR1-IMGT = 1–26，CDR1-IMGT = 27–38，FR2-IMGT = 39–55，CDR2-IMGT = 56–65，FR3-IMGT = 66–104，CDR3-IMGT = 105–117，FR4-IMGT = 118–128。缺失位置保留为空位，插入位置用小数点编号（如 111.1、112.1），因此不同长度的 CDR3 可以在同一坐标下逐位比较。</p>
       <div class="callout">
         <b class="lbl">为什么 IMGT 适合 germline 与库设计</b>
-        <p>IMGT/V-QUEST、IMGT/GENE-DB 等数据库原生使用 IMGT 坐标；V(D)J 重组、CDR3 边界、跨物种（人/鼠/驼源）比对都以它为基准。做 germline 同源性扫描、NGS 克隆注释、简并库位点编号时，IMGT 的一致性最好。</p>
+        <p>IMGT/V-QUEST、IMGT/GENE-DB 等数据库原生使用 IMGT 坐标；V(D)J 重组、CDR3 边界、跨物种（人/鼠/驼源）比对都以它为基准。做 germline 同源性扫描、克隆注释、简并库位点编号时，IMGT 的一致性最好。</p>
       </div>
 
-      <h3>Kabat 编号：经典抗体文献与回复突变的工作语言</h3>
+      <h3>Kabat 编号：经典编号与回复突变的常用坐标</h3>
       <p>Kabat 编号由序列变异性分析建立，是最早、最广泛引用的抗体编号。它同样允许插入码（如 H52A、H100A–H100K），并以 <strong>CDR-H1 31–35、CDR-H2 50–65、CDR-H3 95–102</strong> 等经典边界著称。人源化文献中的 <strong>Vernier zone</strong>、VH/VL 界面位点、canonical 残基表，绝大多数以 Kabat 坐标给出。</p>
       <div class="table-wrap">
         <table>
@@ -598,7 +598,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <span class="kicker">00 · 选择</span>
         <h2>在工程化改造与 QC 中如何选择编号<span class="en">Choosing a numbering scheme without mixing coordinates</span></h2>
       </div>
-      <p class="lead">没有“绝对更好”的编号，只有“更适合当前任务”的编号。关键是<strong>一次分析只用一个坐标空间</strong>，并在交付物里写清楚。</p>
+      <p class="lead">编号没有绝对优劣，选当前任务更合适的一套即可。需要保证的是：<strong>一次分析只用一个坐标空间</strong>，并在交付物里写清楚用的是哪套编号、哪套 CDR 定义。</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>任务</th><th>首选</th><th>理由</th><th>注意</th></tr></thead>
@@ -615,7 +615,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       <div class="grid g2">
         <div class="callout tip" style="margin:0">
           <b class="lbl">推荐做法</b>
-          <p>内部流水线以 <strong>Kabat 作为主坐标</strong>（回复突变打分、变体生成），以 <strong>IMGT 作为交叉注释</strong>（germline、数据库、NGS）；报告同时输出两套编号对照表。结构任务再附加 Chothia/AbM 的 CDR 边界。</p>
+          <p>内部流水线以 <strong>Kabat 作为主坐标</strong>（回复突变打分、变体生成），以 <strong>IMGT 作为交叉注释</strong>（germline、数据库）；报告同时输出两套编号对照表。结构任务再附加 Chothia/AbM 的 CDR 边界。</p>
         </div>
         <div class="callout risk" style="margin:0">
           <b class="lbl">常见错误</b>
@@ -627,13 +627,13 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
     <section class="section" id="key-residues">
       <div class="section-head">
         <span class="kicker">00 · 关键残基</span>
-        <h2>框架里那些“不能随便动”的位点<span class="en">Vernier, interface, canonical, and VHH hallmarks</span></h2>
+        <h2>框架中的关键位点<span class="en">Vernier, interface, canonical, and VHH hallmarks</span></h2>
       </div>
-      <p class="lead">人源化的难点不在“把 CDR 换过去”，而在“判断哪些框架残基必须保留供体”。下面几类位点是回复突变与风险扫描的核心依据。</p>
+      <p class="lead">人源化的难点，主要不在把 CDR 换过去，而在判断哪些框架残基必须保留供体。下面几类位点是回复突变与风险扫描时最常参考的依据。</p>
       <div class="grid g2">
         <div class="card">
           <span class="tag violet">Vernier zone</span>
-          <h4 style="margin-top:8px">CDR 的“微调旋钮”</h4>
+          <h4 style="margin-top:8px">微调 CDR 构象</h4>
           <p class="small">Foote &amp; Winter（1992）定义：位于 CDR 附近、多埋藏、通过侧链 packing 调整 CDR 构象的框架残基。VH 常见位点：2、27–30、47–49、67、69、71、73、78、93–94、103；VL：2、4、35–38、43–46、48–49、58、62–63、66–69、71、87–88、98。供体与人 germline 不一致时，通常优先考虑回复。</p>
         </div>
         <div class="card">
@@ -648,7 +648,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         </div>
         <div class="card">
           <span class="tag amber">VHH hallmark</span>
-          <h4 style="margin-top:8px">单域抗体的“亲水补丁”</h4>
+          <h4 style="margin-top:8px">单域抗体的亲水界面</h4>
           <p class="small">骆驼源 VHH 无轻链，FR2 在 Kabat 37/44/45/47 形成亲水残基（如 F/Y、E/Q、R、G/F/S），替代普通 VH3 的疏水界面。人源化时必须保留，不能按普通 VH 回复成疏水残基，否则稳定性与溶解度会崩。</p>
         </div>
       </div>
@@ -663,7 +663,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <span class="kicker t">01 · 抗体人源化</span>
         <h2>为什么要人源化<span class="en">From murine antibodies to clinical-grade molecules</span></h2>
       </div>
-      <p class="lead">鼠源单抗直接用于人体会触发<strong>人抗鼠抗体反应（HAMA）</strong>：轻则快速清除、疗效下降，重则过敏样反应。人源化的目标不是“把人源比例做到 100%”，而是在<strong>保留亲和力与特异性的前提下，把非人源序列降到最低</strong>，同时不引入新的聚集、PTM 或 T 细胞表位风险。</p>
+      <p class="lead">鼠源单抗直接用于人体会触发<strong>人抗鼠抗体反应（HAMA）</strong>：轻则快速清除、疗效下降，重则出现过敏样反应。人源化并不追求“人源比例 100%”，重点是<strong>在保留亲和力与特异性的前提下，把非人源序列降到最低</strong>，同时避免引入新的聚集、PTM 或 T 细胞表位风险。</p>
       <div class="grid g3">
         <div class="card"><span class="tag blue">免疫原性</span><p class="small" style="margin-top:8px">非人源框架可被 MHC-II 呈递，激活 CD4⁺ T 细胞，诱导 ADA；ADA 可中和药物、加速清除，甚至引发超敏反应。</p></div>
         <div class="card"><span class="tag teal">药代与效应</span><p class="small" style="margin-top:8px">人源 Fc 与 FcRn/FcγR 的匹配更好，有利于半衰期与效应功能；但人源化本身不改变 Fc 工程。</p></div>
@@ -695,13 +695,13 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       <div class="grid g2">
         <div class="card" style="border-top:4px solid var(--teal)">
           <span class="tag teal">实验筛选</span>
-          <h4 style="margin-top:8px">以库换信息：让选择压力回答</h4>
+          <h4 style="margin-top:8px">用组合库做筛选</h4>
           <p class="small">逐位点比对同源性相近的人 germline，对 FR（也可扩展到 CDR）不一致位点设计<strong>简并碱基</strong>，同时编码鼠源与人源残基，构建组合库；多轮淘选后测序，读出每个位点在结合背景下的偏好。偏向鼠源 → 回复突变；保留人源且亲和力好 → 保留人源。</p>
           <p class="small muted">优势：不依赖准确结构模型，能发现上下文依赖的组合；可同时人源化 CDR。</p>
         </div>
         <div class="card" style="border-top:4px solid var(--blue)">
           <span class="tag blue">计算机设计</span>
-          <h4 style="margin-top:8px">以知识换速度：先移植，再精修</h4>
+          <h4 style="margin-top:8px">先移植，再按结构精修</h4>
           <p class="small">选择同源人 germline，把鼠源 CDR 移植到人源框架；对 <strong>CDR 接触残基、抗原接触残基、Vernier zone</strong> 等关键位点做回复突变；最后表达验证。可在移植前用同源性/CVI/频率评分选框架，移植后用结构模型与打分决定回复集。</p>
           <p class="small muted">优势：周期短、可批量、可解释；风险是结构模型误差与回复突变不足/过度。</p>
         </div>
@@ -725,9 +725,9 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
     <section class="section" id="hum-phage">
       <div class="section-head">
         <span class="kicker t">01 · 实验筛选</span>
-        <h2>噬菌体展示人源化：用简并库逐位点“投票”<span class="en">Germline-guided combinatorial humanization by phage display</span></h2>
+        <h2>噬菌体展示人源化：用简并库逐位点筛选<span class="en">Germline-guided combinatorial humanization by phage display</span></h2>
       </div>
-      <p class="lead">核心思想：对每一个“鼠源与人 germline 不一致”的框架位点，不预先判断该保留谁，而是在库中同时放入两种（或多种）可能，让抗原结合与表达稳定性共同筛选。淘选后通过测序统计每个位点的富集，把“实验投票结果”转化为回复突变或保留人源的决策。</p>
+      <p class="lead">做法是：对每个“鼠源与人 germline 不一致”的框架位点，不预先判断保留谁，而是在库中同时放入两种（或多种）可能，由抗原结合与表达稳定性一起筛选。淘选后测序统计每个位点的富集情况，再据此决定回复突变或保留人源。</p>
 
       <div class="flow">
         <div class="flow-step"><span class="n">1</span><b>germline 比对</b><span>IMGT 对齐 VH/VL，列出 FR 差异位点</span></div>
@@ -735,7 +735,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <div class="flow-step"><span class="n">3</span><b>建库</b><span>重叠 PCR / Golden Gate 克隆入 phagemid</span></div>
         <div class="flow-step"><span class="n">4</span><b>展示与淘选</b><span>多轮 panning，降低抗原浓度</span></div>
         <div class="flow-step"><span class="n">5</span><b>检测</b><span>ELISA / SPR / BLI 复筛</span></div>
-        <div class="flow-step"><span class="n">6</span><b>测序分析</b><span>NGS + 单克隆 Sanger，统计位点偏好</span></div>
+        <div class="flow-step"><span class="n">6</span><b>测序分析</b><span>单克隆 Sanger 测序，统计位点偏好</span></div>
         <div class="flow-step"><span class="n">7</span><b>决策</b><span>鼠源富集→回复突变；人源保留→保留</span></div>
       </div>
 
@@ -755,7 +755,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       <p>除了 FR，同一策略也可用于 <strong>CDR 人源化</strong>：把 CDR 中非 germline 的暴露残基做成简并位点，筛选“既保留结合、又更像人”的组合。这比单纯 FR 移植更激进，适合亲和力容忍度较高的靶点。</p>
 
       <h3>3. 建库与展示</h3>
-      <p>常用格式为 <strong>scFv</strong>（VH–linker–VL–pIII 融合展示）或 <strong>Fab</strong>（通常 VH–CH1 与 pIII 融合，VL–CL 独立共表达并在周质组装），克隆到 phagemid 后 rescue 展示。建库方法包括重叠延伸 PCR、Golden Gate 多片段组装、Kunkel 定点突变等。库容通常追求 10⁷–10¹⁰ 独立克隆；转化效率、连接效率与展示效率共同决定“有效库容”，不是数字越大越好。</p>
+      <p>常用格式为 <strong>scFv</strong>（VH–linker–VL–pIII 融合展示）或 <strong>Fab</strong>（通常 VH–CH1 与 pIII 融合，VL–CL 独立共表达并在周质组装），克隆到 phagemid 后 rescue 展示。建库方法包括重叠延伸 PCR、Golden Gate 多片段组装等。库容通常追求 10⁷–10¹⁰ 独立克隆；转化效率、连接效率与展示效率共同决定“有效库容”，不是数字越大越好。</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>环节</th><th>关键控制点</th><th>常见问题</th></tr></thead>
@@ -769,10 +769,10 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       </div>
 
       <h3>4. 多轮淘选</h3>
-      <p>一般进行 3–5 轮固相或液相淘选。策略上逐步<strong>降低抗原包被浓度</strong>、<strong>增加洗涤强度</strong>、加入<strong>负筛</strong>（空载体、无关抗原、裸板）与<strong>可溶性抗原竞争</strong>，以提高亲和力与特异性选择压力。每轮测定投入/产出滴度（enrichment），并保留中间轮次样本用于 NGS，避免只看到最终轮次的“幸存者偏差”。</p>
+      <p>一般进行 3–5 轮固相或液相淘选。策略上逐步<strong>降低抗原包被浓度</strong>、<strong>增加洗涤强度</strong>、加入<strong>负筛</strong>（空载体、无关抗原、裸板）与<strong>可溶性抗原竞争</strong>，以提高亲和力与特异性选择压力。每轮测定投入/产出滴度（enrichment），并保留中间轮次样本，避免只看到最终轮次的结果。</p>
 
       <h3>5. 检测与测序分析</h3>
-      <p>从输出库挑取单克隆，用 ELISA 初筛结合活性，再用 SPR/BLI 测 KD、kon、koff；同时对多轮库做 NGS，计算每个简并位点的<strong>残基富集倍数</strong>与<strong>组合频率</strong>。Sanger 用于确认单克隆序列与阅读框，NGS 用于统计位点偏好。</p>
+      <p>从输出库挑取单克隆，用 ELISA 初筛结合活性，再用 SPR/BLI 测 KD、kon、koff；同时对多轮库做测序，计算每个简并位点的<strong>残基富集倍数</strong>与<strong>组合频率</strong>。Sanger 用于确认单克隆序列与阅读框。</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>测序信号</th><th>解释</th><th>决策</th></tr></thead>
@@ -786,7 +786,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       </div>
 
       <div class="callout key">
-        <b class="lbl">闭环决策规则</b>
+        <b class="lbl">决策规则</b>
         <p>把“位点偏好”与“亲和力/表达”联合判断：<strong>若某位点倾向保留鼠源 → 优先回复突变</strong>；<strong>若人源位点仍保持良好亲和力 → 保留人源</strong>。最终分子应是“最少回复突变 + 可接受亲和力 + 可开发性达标”的折中，而不是人源度或亲和力的单指标最优。</p>
       </div>
     </section>
@@ -794,9 +794,9 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
     <section class="section" id="hum-graft">
       <div class="section-head">
         <span class="kicker t">01 · 计算设计</span>
-        <h2>CDR 移植：四步把人源化做成可复现流程<span class="en">CDR grafting and back-mutation in four steps</span></h2>
+        <h2>CDR 移植：四步完成可复现的人源化设计<span class="en">CDR grafting and back-mutation in four steps</span></h2>
       </div>
-      <p class="lead">CDR 移植是最经典、也最可解释的人源化方法。它的难点不在“换 CDR”，而在<strong>选对框架</strong>与<strong>只回复真正需要的框架残基</strong>。下面四步是几乎所有计算机人源化工具的共同骨架。</p>
+      <p class="lead">CDR 移植是最经典、也最容易解释的人源化方法。难点主要在<strong>选对框架</strong>和<strong>只回复确实需要的框架残基</strong>，换 CDR 本身反而是机械步骤。下面四步基本是各类计算机人源化工具的共同框架。</p>
 
       <div class="steps" data-steps="graft">
         <div class="step-btns">
@@ -865,14 +865,14 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       <div class="grid g2" style="margin-top:14px">
         <div class="callout tip" style="margin:0">
           <b class="lbl">优势</b>
-          <p>平台化、报告化、中文支持；结构/AI/可开发性一体；适合跨团队协作与快速出候选；对没有本地 GPU/流水线维护能力的团队门槛较低。</p>
+          <p>平台化、报告化、中文支持；结构、AI 与可开发性放在同一界面；适合跨团队协作和快速出候选；对没有本地 GPU 或流水线维护能力的团队门槛较低。</p>
         </div>
         <div class="callout warn" style="margin:0">
           <b class="lbl">注意</b>
           <p>商业闭源，算法细节与版本更新不完全公开；序列上传涉及数据合规与知识产权，敏感项目需先评估；平台打分应与本地/开源工具交叉验证，不能替代实验。</p>
         </div>
       </div>
-      <p class="small muted">适用：需要“从序列到报告”一站式、重视可读报告与协作、可接受商业授权与数据托管约束的项目。</p>
+      <p class="small muted">适用：希望从序列直接得到报告、重视可读性与协作、可接受商业授权与数据托管的项目。</p>
     </section>
 
     <section class="section" id="tool-biophi">
@@ -880,7 +880,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <span class="kicker t">01 · 方案 B</span>
         <h2>BioPhi：开源的人源化与“逐位点人源度”<span class="en">Sapiens language model + OASis humanness</span></h2>
       </div>
-      <p class="lead">BioPhi 是 Merck 开源（Prihoda 等，2022）的抗体设计与评估平台，提供两条人源化路径：<strong>Sapiens</strong>（基于 OAS 抗体库训练的深度语言模型，逐位点判断“像不像人”，并可据此提出突变）与<strong>CDR 移植</strong>。它同时提供 <strong>OASis</strong> 人源度评分（基于 OAS 的 9-mer 数据库）与可开发性/免疫原性评估，非常适合做批量交叉验证。</p>
+      <p class="lead">BioPhi 是 Merck 开源（Prihoda 等，2022）的抗体设计与评估平台，提供两条人源化路径：<strong>Sapiens</strong>（基于 OAS 抗体库训练的深度语言模型，逐位点判断“像不像人”，并可据此提出突变）与<strong>CDR 移植</strong>。它同时提供 <strong>OASis</strong> 人源度评分（基于 OAS 的 9-mer 数据库）与可开发性/免疫原性评估，适合做批量交叉验证。</p>
 
       <div class="grid g2">
         <div class="card">
@@ -921,16 +921,16 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <span class="kicker t">01 · 方案 C</span>
         <h2>本地 Humanization：可审计的 CDR 移植 + 量化回复突变<span class="en">Production-grade local grafting pipeline</span></h2>
       </div>
-      <p class="lead">本机部署的 Humanization 流水线是一套面向生产的 CDR grafting + 回复突变设计系统，支持 Fab 与 VHH。它的特点是把“回复突变”从经验判断变成<strong>可量化、可分级、可生成变体梯度</strong>的工程流程，并预留了结构验证、ProteinMPNN 可开发性优化、BioPhi 交叉验证与实验数据闭环。</p>
+      <p class="lead">本机部署的 Humanization 流水线是一套面向生产的 CDR grafting + 回复突变设计系统，支持 Fab 与 VHH。它把“回复突变”从经验判断变成<strong>可量化、可分级、可生成变体梯度</strong>的工程流程，并预留了结构验证、ProteinMPNN 可开发性优化、BioPhi 交叉验证，以及实验数据回注。</p>
 
-      <h4>原理与核心机制</h4>
+      <h4>原理与机制</h4>
       <div class="grid g3">
         <div class="card"><span class="tag blue">编号</span><p class="small" style="margin-top:6px">ANARCI（Kabat/IMGT，自动链型）+ 内置零依赖回退；Fab/VHH 自动识别；VHH hallmark 全程保护。</p></div>
         <div class="card"><span class="tag teal">germline</span><p class="small" style="margin-top:6px">9 种选择策略：FR/CDR/综合/CVI/最小回复/Adimab 频率/Pioneer 频率/三轴/自动；CVI 兼顾 canonical、Vernier、interface。</p></div>
         <div class="card"><span class="tag violet">移植</span><p class="small" style="margin-top:6px">Kabat/Chothia/AbM/IMGT 四套 CDR 定义同时报告；处理 FR 插入/缺失与 VH/VL 配对。</p></div>
         <div class="card"><span class="tag amber">回复突变</span><p class="small" style="margin-top:6px">结构（vernier/界面/canonical/接触/埋藏）+ 免疫原性 + 化学三维评分 → T1/T2/T3/KEEP_DONOR 分级与逐条依据。</p></div>
         <div class="card"><span class="tag green">变体梯度</span><p class="small" style="margin-top:6px">V0 纯移植 → V1(T1) → V2(T1+T2，推荐) → V3(+暴露 T3) → Vmin（最小回复）→ V_SDR（paratope 精确移植）→ V_opt（结构引导面板）。</p></div>
-        <div class="card"><span class="tag red">闭环</span><p class="small" style="margin-top:6px">AF3 结构验证（CDR-RMSD/pLDDT/clash）、ProteinMPNN 可开发性优化、KD→ΔΔG 实验校准、BioPhi 交叉验证。</p></div>
+        <div class="card"><span class="tag red">验证</span><p class="small" style="margin-top:6px">AF3 结构验证（CDR-RMSD/pLDDT/clash）、ProteinMPNN 可开发性优化、KD→ΔΔG 实验校准、BioPhi 交叉验证。</p></div>
       </div>
 
       <h4 style="margin-top:18px">典型流程</h4>
@@ -940,7 +940,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <div class="flow-step"><span class="n">3</span><b>移植 + 回复突变</b><span>run 生成评分、分级与变体</span></div>
         <div class="flow-step"><span class="n">4</span><b>结构验证</b><span>AF3 预测 + 框架叠合 CDR-RMSD</span></div>
         <div class="flow-step"><span class="n">5</span><b>报告</b><span>MD / Word / JSON / CSV / FASTA</span></div>
-        <div class="flow-step"><span class="n">6</span><b>实验闭环</b><span>KD 数据回注，校准分级</span></div>
+        <div class="flow-step"><span class="n">6</span><b>实验回注</b><span>KD 数据回注，校准分级</span></div>
       </div>
 
       <div class="grid g2">
@@ -953,7 +953,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
           <p>需要维护 Python 环境与依赖；IMGT 编号模式依赖 ANARCI；结构模式需要 AF3/GPU；所有计算结论仍需表达与结合实验验证。人源度评估建议与 BioPhi/Sapiens 交叉验证。</p>
         </div>
       </div>
-      <p class="small muted">适用：需要内部可控、可追溯、批量处理、并把实验数据沉淀为设计规则的团队。</p>
+      <p class="small muted">适用：需要内部可控、可追溯、批量处理，并希望把实验数据用于改进后续设计的团队。</p>
     </section>
 
     <section class="section" id="tool-compare">
@@ -973,7 +973,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
             <tr><td>可审计性</td><td>闭源</td><td>开源可复现</td><td>本地可审计</td></tr>
             <tr><td>数据合规</td><td>需评估上传/托管</td><td>本地运行，可控</td><td>本地运行，可控</td></tr>
             <tr><td>上手门槛</td><td>低（浏览器）</td><td>中（环境/模型/数据库）</td><td>中高（环境/AF3/MPNN 可选）</td></tr>
-            <tr><td>最适合</td><td>快速出报告、平台协作</td><td>开源人源度评估、批量交叉验证</td><td>内部标准化、闭环、VHH/批量</td></tr>
+            <tr><td>最适合</td><td>快速出报告、平台协作</td><td>开源人源度评估、批量交叉验证</td><td>内部标准化、流程可追溯、VHH/批量</td></tr>
           </tbody>
         </table>
       </div>
@@ -988,7 +988,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <span class="kicker t">01 · 评估</span>
         <h2>人源化后的 QC：人源度、结构与可开发性<span class="en">Humanness, structural, and developability assessment</span></h2>
       </div>
-      <p class="lead">人源化设计完成只是开始。需要同时回答三个问题：<strong>够不够“人”</strong>（人源度/免疫原性）、<strong>结构有没有被改坏</strong>（CDR 几何/稳定性）、<strong>能不能做出好药</strong>（表达/聚集/PTM/亲和力）。</p>
+      <p class="lead">人源化设计完成后，还要回答三个问题：<strong>够不够“人”</strong>（人源度/免疫原性）、<strong>结构有没有被改坏</strong>（CDR 几何/稳定性）、<strong>能不能做出好药</strong>（表达/聚集/PTM/亲和力）。</p>
 
       <h3>1. 人源度指标</h3>
       <div class="table-wrap">
@@ -1051,9 +1051,9 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
     <section class="section" id="hum-toolchain">
       <div class="section-head">
         <span class="kicker t">01 · 配套分析</span>
-        <h2>本机流水线的配套分析模块：让每个 QC 指标可执行<span class="en">Analysis modules mapped to decision points</span></h2>
+        <h2>本机流水线的配套分析模块：每个 QC 指标对应哪些工具<span class="en">Analysis modules mapped to decision points</span></h2>
       </div>
-      <p class="lead">上一节讲的是“该看什么指标”，这一节补上“用什么工具看”。本机 Humanization 流水线除主流程外，还带一组围绕人源化决策的分析模块；它们不是独立清单，而是按同一条决策链串起来：<strong>定框架 → 移植 → 裁决回复突变 → 人源度/免疫原性复核 → 结构验证 → 可开发性闸门 → AI 再设计</strong>。</p>
+      <p class="lead">上一节讲“看什么指标”，这一节讲“用什么工具看”。本机 Humanization 流水线除主流程外，还带一组围绕人源化决策的分析模块，按同一条决策链串起来：<strong>定框架 → 移植 → 裁决回复突变 → 人源度/免疫原性复核 → 结构验证 → 可开发性闸门 → AI 再设计</strong>。</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>决策点</th><th>配套模块（按功能）</th><th>核心方法</th><th>输出 / 用途</th></tr></thead>
@@ -1063,7 +1063,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
             <tr><td>回复突变免疫原性</td><td>免疫原性分析模块</td><td>MHC-II 表位预测 + 结构暴露度（相对 SASA）重加权</td><td>ADA / T 细胞表位风险排序，辅助 KEEP_DONOR 判断</td></tr>
             <tr><td>人源度交叉验证</td><td>BioPhi 封装模块</td><td>Sapiens 概率矩阵 + OASis 9-mer；多种人源化模式</td><td>给主流程的 germline 与回复决策一个独立、数据驱动的复核</td></tr>
             <tr><td>结构验证</td><td>IgFold / Boltz-2 预测模块</td><td>抗体专用 / 通用结构预测，置信度写入 B 因子</td><td>产出变体结构，供框架叠合 CDR-RMSD、接触/埋藏分析使用</td></tr>
-            <tr><td>PTM 风险</td><td>PTM 暴露分析模块</td><td>PTM motif + FreeSASA 暴露度 + Kabat/IMGT 位点标签</td><td>把“序列上有 motif”升级为“结构上真的暴露”，过滤假阳性</td></tr>
+            <tr><td>PTM 风险</td><td>PTM 暴露分析模块</td><td>PTM motif + FreeSASA 暴露度 + Kabat/IMGT 位点标签</td><td>从序列上的 motif 进一步判断结构是否暴露，减少假阳性</td></tr>
             <tr><td>电荷 / pI</td><td>pI 与电荷结构分析模块</td><td>PROPKA3 pKa、多参数集、表面电荷斑块</td><td>结构感知 pI、净电荷与电荷 patch，衔接可开发性评估</td></tr>
             <tr><td>可开发性闸门</td><td>TAP 五项 guideline 模块</td><td>Ltot / PSH / PPC / PNC / SFvCSP 五项指标</td><td>表达、聚集与电荷风险分层，决定候选能否进入合成与实验</td></tr>
             <tr><td>框架再设计</td><td>ProteinMPNN 设计适配器</td><td>固定关键残基、按链设计的结构条件序列采样</td><td>与稳定性过滤串联：先生成可行序列，再筛掉去稳定突变</td></tr>
@@ -1074,7 +1074,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <b class="lbl">一条典型调用链</b>
         <p>人源度评分（选 germline）→ CDR 移植 + 回复突变分级 → 稳定性预测与免疫原性交叉裁决 → Sapiens/OASis 交叉验证 → IgFold 或 Boltz-2 出结构 → PTM 暴露 + pI/电荷 + TAP 五项依次过闸 → 必要时 ProteinMPNN 再设计 → 表达与结合验证。</p>
       </div>
-      <p class="small muted">这些模块多数可作为命令行分析器在本地运行，依赖 ANARCI、FreeSASA、结构预测模型或机器学习环境；培训中更应关注它们的<strong>输入、判据与在决策链中的位置</strong>，而不是命令细节。所有计算结论都必须回到实验验证。</p>
+      <p class="small muted">这些模块多数可作为命令行分析器在本地运行，依赖 ANARCI、FreeSASA、结构预测模型或机器学习环境。培训中更值得关注的是它们的<strong>输入、判据和在流程中的位置</strong>，命令细节可以后查。所有计算结论都必须回到实验验证。</p>
       <div class="callout warn">
         <b class="lbl">刻意不进主线的模块</b>
         <p>专利同源 / FTO 分析、USAN 命名报告、高浓度粘度预测与通用溶解度筛查依赖特定数据库、授权或本地环境，且更偏合规与制剂后期，不适合作为人源化培训主线；应放在“延伸检查”按需启用。本页只描述作用与边界，不写入本地数据、样本名或运行路径。</p>
@@ -1084,13 +1084,13 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
     <section class="section" id="maturation">
       <div class="section-head">
         <span class="kicker v">02 · 亲和力成熟</span>
-        <h2>亲和力成熟：从“能结合”到“足够好”<span class="en">Affinity maturation in theory and practice</span></h2>
+        <h2>亲和力成熟：原理、计算与实验<span class="en">Affinity maturation in theory and practice</span></h2>
       </div>
-      <p class="lead">亲和力通常用平衡解离常数 <strong>K<sub>D</sub> = k<sub>off</sub> / k<sub>on</sub></strong> 描述，数值越小亲和力越强。治疗性抗体常见目标在 nM 甚至 pM 级；但“更高亲和力”不总是更好——过高亲和力可能降低组织穿透、影响表位选择或带来可开发性问题。成熟的终点应是<strong>功能剂量、暴露、可开发性与安全性</strong>的综合最优。</p>
+      <p class="lead">亲和力通常用平衡解离常数 <strong>K<sub>D</sub> = k<sub>off</sub> / k<sub>on</sub></strong> 描述，数值越小亲和力越强。治疗性抗体常见目标在 nM 甚至 pM 级。但亲和力并非越高越好：过高可能降低组织穿透、影响表位选择，或带来可开发性问题。更合理的终点是<strong>功能剂量、暴露、可开发性与安全性</strong>之间的平衡。</p>
       <div class="grid g3">
-        <div class="card"><span class="tag violet">虚拟</span><h4 style="margin-top:6px">算得准、做得快</h4><p class="small">结构/能量计算与 AI 序列模型提出候选突变，缩小实验空间；适合已知结构或同源模型。</p></div>
-        <div class="card"><span class="tag teal">实验</span><h4 style="margin-top:6px">选得真、组合强</h4><p class="small">CDR 简并库 + 噬菌体展示 + 多轮淘选，直接以结合/解离速度选择，能发现计算漏掉的组合。</p></div>
-        <div class="card"><span class="tag blue">闭环</span><h4 style="margin-top:6px">数据沉淀</h4><p class="small">把 KD/表达/稳定性数据回注模型，校准下一轮设计与筛选条件。</p></div>
+        <div class="card"><span class="tag violet">虚拟</span><h4 style="margin-top:6px">计算候选突变</h4><p class="small">结构/能量计算与 AI 序列模型提出候选突变，缩小实验空间；适合已知结构或同源模型。</p></div>
+        <div class="card"><span class="tag teal">实验</span><h4 style="margin-top:6px">筛选真实组合</h4><p class="small">CDR 简并库 + 噬菌体展示 + 多轮淘选，直接以结合/解离速度选择，能发现计算漏掉的组合。</p></div>
+        <div class="card"><span class="tag blue">回注</span><h4 style="margin-top:6px">数据回到下一轮</h4><p class="small">把 KD/表达/稳定性数据回注模型，校准下一轮设计与筛选条件。</p></div>
       </div>
       <div class="callout">
         <b class="lbl">先问三个问题</b>
@@ -1101,9 +1101,9 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
     <section class="section" id="mat-virtual">
       <div class="section-head">
         <span class="kicker v">02 · 虚拟成熟</span>
-        <h2>虚拟亲和力成熟：先算，再验<span class="en">Computational affinity maturation at a glance</span></h2>
+        <h2>虚拟亲和力成熟：先计算，再验证<span class="en">Computational affinity maturation at a glance</span></h2>
       </div>
-      <p class="lead">虚拟成熟的价值不是“替代实验”，而是<strong>把有限的实验通量集中在更可能成功的位点与组合上</strong>。它通常与实验筛选串联：计算提出候选位点/序列，实验建库验证。</p>
+      <p class="lead">虚拟成熟不能代替实验，它的作用是把有限的实验通量集中在更可能成功的位点与组合上。通常与实验筛选串联使用：计算提出候选位点/序列，实验建库验证。</p>
       <div class="grid g2">
         <div class="card">
           <h4 style="margin-top:0">结构/能量方法</h4>
@@ -1133,9 +1133,9 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
     <section class="section" id="mat-phage">
       <div class="section-head">
         <span class="kicker v">02 · 实验筛选</span>
-        <h2>噬菌体展示亲和力成熟：在 CDR 上做“有约束的随机”<span class="en">CDR diversification, library build, and selection</span></h2>
+        <h2>噬菌体展示亲和力成熟：在 CDR 上做有约束的随机化<span class="en">CDR diversification, library build, and selection</span></h2>
       </div>
-      <p class="lead">实验亲和力成熟的核心是<strong>建一个“多样性合理、又不过度破坏结构”的 CDR 库</strong>，然后用逐步加严的淘选把高亲和力克隆富集出来。随机化不是全 CDR 无差别 NNK，而是优先选择 paratope/SDR、避免结构核心与关键 PTM 位点。</p>
+      <p class="lead">实验亲和力成熟的关键是<strong>建一个多样性足够、又不破坏结构的 CDR 库</strong>，再用逐步加严的淘选把高亲和力克隆富集出来。随机化并不覆盖整个 CDR，而是优先选择 paratope/SDR，避开结构核心与关键 PTM 位点。</p>
 
       <h3>1. 选择多样化位点</h3>
       <p>综合结构（抗原接触、埋藏、氢键网络）、序列（CDR 暴露、PTM motif、保守 Cys）与文献（SDR、hotspot）选择 3–10 个位点。常见策略：</p>
@@ -1157,18 +1157,18 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       </div>
 
       <h3>2. 建库与展示</h3>
-      <p>把简并 CDR 片段与载体骨架组装成 scFv/Fab 展示库，转化后 rescue 展示。建库方法可用重叠 PCR、Golden Gate（见下节）或 Kunkel 突变。关键 QC：<strong>库容、插入率、阅读框、多样性、无额外突变</strong>。</p>
+      <p>把简并 CDR 片段与载体骨架组装成 scFv/Fab 展示库，转化后 rescue 展示。建库方法可用重叠 PCR 或 Golden Gate（见下节）。关键 QC：<strong>库容、插入率、阅读框、多样性、无额外突变</strong>。</p>
       <div class="flow">
         <div class="flow-step"><span class="n">1</span><b>位点设计</b><span>结构 + 序列 + PTM 约束</span></div>
         <div class="flow-step"><span class="n">2</span><b>简并引物/片段</b><span>NNK/NNS 或定制密码子</span></div>
-        <div class="flow-step"><span class="n">3</span><b>Golden Gate 组装</b><span>一锅法无缝克隆</span></div>
+        <div class="flow-step"><span class="n">3</span><b>Golden Gate 组装</b><span>一锅法无痕克隆</span></div>
         <div class="flow-step"><span class="n">4</span><b>转化与展示</b><span>电转、rescue、库 QC</span></div>
         <div class="flow-step"><span class="n">5</span><b>多轮淘选</b><span>降抗原、加竞争、负筛</span></div>
-        <div class="flow-step"><span class="n">6</span><b>复筛与测序</b><span>ELISA/SPR/BLI + NGS</span></div>
+        <div class="flow-step"><span class="n">6</span><b>复筛与测序</b><span>ELISA/SPR/BLI + 测序</span></div>
       </div>
 
-      <h3>3. 淘选：用选择压力“放大”高亲和力</h3>
-      <p>与普通人源化淘选相比，亲和力成熟更强调<strong>解离速率选择</strong>：延长洗涤、降低抗原浓度、加入可溶性抗原竞争、采用解离速率（off-rate）淘选，优先保留 k<sub>off</sub> 低的克隆。通常 3–5 轮，每轮监测 enrichment，并保留中间轮次做 NGS，避免只分析最终轮次。</p>
+      <h3>3. 淘选：用选择压力富集高亲和力克隆</h3>
+      <p>与普通人源化淘选相比，亲和力成熟更强调<strong>解离速率选择</strong>：延长洗涤、降低抗原浓度、加入可溶性抗原竞争、采用解离速率（off-rate）淘选，优先保留 k<sub>off</sub> 低的克隆。通常 3–5 轮，每轮监测 enrichment，并保留中间轮次样本。</p>
       <div class="grid g2">
         <div class="card"><span class="tag teal">固相淘选</span><p class="small" style="margin-top:6px">抗原包被板/磁珠，操作简单；需控制包被密度与抗原构象，避免变性或表位遮蔽。</p></div>
         <div class="card"><span class="tag blue">液相淘选</span><p class="small" style="margin-top:6px">生物素化抗原 + 链霉亲和素磁珠，抗原浓度可精确控制，适合竞争与 off-rate 选择。</p></div>
@@ -1177,15 +1177,15 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       </div>
 
       <h3>4. 复筛与测序</h3>
-      <p>挑取单克隆做 ELISA 初筛，再用 SPR/BLI 测 KD/kon/koff；对富集库做 NGS，统计位点/组合频率。把“序列富集”与“实测亲和力”对齐，区分真正的亲和力提升与展示/表达偏差。</p>
+      <p>挑取单克隆做 ELISA 初筛，再用 SPR/BLI 测 KD/kon/koff；对富集库做测序，统计位点/组合频率。把“序列富集”与“实测亲和力”对齐，区分真正的亲和力提升与展示/表达偏差。</p>
     </section>
 
     <section class="section" id="mat-goldengate">
       <div class="section-head">
         <span class="kicker v">02 · 建库方法</span>
-        <h2>Golden Gate 建库：一锅法、无缝、可定向<span class="en">Type IIS assembly for combinatorial CDR libraries</span></h2>
+        <h2>Golden Gate 建库：一锅法定向组装<span class="en">Type IIS assembly for combinatorial CDR libraries</span></h2>
       </div>
-      <p class="lead">Golden Gate 利用 <strong>II 型限制酶</strong>（如 BsaI、BsmBI、SapI）在识别位点<strong>之外</strong>切割的特性，产生可自定义的 4-nt 黏性末端。把载体与带匹配末端的插入片段在同一管中酶切+连接，即可定向、无缝地组装多片段，特别适合把简并 CDR 片段批量装入展示载体。</p>
+      <p class="lead">Golden Gate 利用 <strong>II 型限制酶</strong>（如 BsaI、BsmBI、SapI）在识别位点<strong>之外</strong>切割的特性，产生可自定义的 4-nt 黏性末端。把载体与带匹配末端的插入片段放在同一管中酶切并连接，就能定向、无痕地组装多片段，适合把简并 CDR 片段批量装入展示载体。</p>
 
       <div class="figure">
         <svg viewBox="0 0 920 260" role="img" aria-label="Golden Gate 一锅法组装示意">
@@ -1218,7 +1218,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
           <text x="585" y="102" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">一锅法</text>
           <text x="585" y="128" text-anchor="middle" font-size="9.5" fill="#64748b">酶切 + 连接</text>
 
-          <text x="640" y="26" font-size="12" font-weight="700" fill="#334155">无缝组装产物</text>
+          <text x="640" y="26" font-size="12" font-weight="700" fill="#334155">无痕组装产物</text>
           <rect x="640" y="40" width="250" height="40" rx="8" fill="#e2e8f0" stroke="#94a3b8"/>
           <text x="765" y="65" text-anchor="middle" font-size="10.5" fill="#475569">vector backbone</text>
           <rect x="640" y="140" width="250" height="40" rx="8" fill="#d1fae5" stroke="#10b981"/>
@@ -1227,7 +1227,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
           <text x="765" y="214" text-anchor="middle" font-size="10.5" fill="#64748b">识别位点被切离，最终产物不含酶切位点</text>
           <text x="640" y="240" font-size="10" fill="#94a3b8">注意：插入片段内部不得含 BsaI 位点，否则会被切开</text>
         </svg>
-        <figcaption class="figcap"><b>图 3 · Golden Gate 的核心。</b>II 型酶在识别位点外侧切割，产生自定义 4-nt 黏性末端；载体与插入片段末端互补即可定向、无缝组装。建库前必须扫描并去除内部酶切位点。</figcaption>
+        <figcaption class="figcap"><b>图 3 · Golden Gate 的核心。</b>II 型酶在识别位点外侧切割，产生自定义 4-nt 黏性末端；载体与插入片段末端互补即可定向、无痕组装。建库前必须扫描并去除内部酶切位点。</figcaption>
       </div>
 
       <h4>关键设计要点</h4>
@@ -1243,7 +1243,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <div class="card">
           <ul style="margin:0 0 0 18px;font-size:.86rem;line-height:1.8;color:#40536e">
             <li><strong>引物设计：</strong>5′ 端加酶切位点 + spacer + overhang；用 <code>NNKprimer</code> 生成简并引物，用 <code>2edmaturation</code> 计算反向引物 Tm。</li>
-            <li><strong>库 QC：</strong>菌落 PCR 查插入率，NGS 查多样性与阅读框，Sanger 抽检。</li>
+            <li><strong>库 QC：</strong>菌落 PCR 查插入率，测序查多样性与阅读框，Sanger 抽检。</li>
             <li><strong>转化：</strong>电转效率决定有效库容；必要时分多管转化后合并。</li>
             <li><strong>对照：</strong>空载体、无 insert、已知克隆作为阴/阳性对照。</li>
           </ul>
@@ -1251,7 +1251,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       </div>
       <div class="callout tip">
         <b class="lbl">为什么建库常用 Golden Gate</b>
-        <p>一锅法步骤少、方向可控、无 scar、多片段可同时组装；对简并 CDR 片段尤其友好——只需改变插入片段，就能快速迭代库设计。相比传统酶切-连接，效率与灵活性更高。</p>
+        <p>一锅法步骤少、方向可控、无 scar，多片段可同时组装；对简并 CDR 片段尤其方便，只需改变插入片段就能快速迭代库设计。相比传统酶切-连接，效率和灵活性更高。</p>
       </div>
     </section>
 
@@ -1299,7 +1299,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <span class="kicker a">03 · AI 序列设计</span>
         <h2>ProteinMPNN：给定骨架，反推序列<span class="en">Structure-conditioned sequence design with message passing</span></h2>
       </div>
-      <p class="lead">ProteinMPNN（Dauparas 等，Science 2022）解决的是“<strong>逆折叠</strong>”问题：已知蛋白质主链结构，预测能折叠成该结构的氨基酸序列。它把主链几何编码进图神经网络，再用自回归解码器逐位生成序列，在大量 PDB 结构上训练后展现出很高的序列恢复率与实验成功率。</p>
+      <p class="lead">ProteinMPNN（Dauparas 等，Science 2022）处理的是“<strong>逆折叠</strong>”问题：已知蛋白质主链结构，预测能折叠成该结构的氨基酸序列。它把主链几何编码进图神经网络，再用自回归解码器逐位生成序列；在大量 PDB 结构上训练后，序列恢复率和实验成功率都较高。</p>
 
       <div class="figure">
         <svg viewBox="0 0 920 250" role="img" aria-label="ProteinMPNN 消息传递与序列解码示意">
@@ -1370,7 +1370,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
     <section class="section" id="thermompnn">
       <div class="section-head">
         <span class="kicker a">03 · 稳定性预测</span>
-        <h2>ThermoMPNN：从“设计序列”到“预测 ΔΔG”<span class="en">Transfer learning for mutation stability</span></h2>
+        <h2>ThermoMPNN：用结构表示预测 ΔΔG<span class="en">Transfer learning for mutation stability</span></h2>
       </div>
       <p class="lead">ThermoMPNN（Dieckhaus 等，2024）把 ProteinMPNN 学到的结构表示迁移到<strong>蛋白质稳定性变化（ΔΔG）预测</strong>：输入结构 + 突变，输出该突变对折叠稳定性的影响。它让“设计”与“稳定性评估”共享同一套结构编码，特别适合在抗体框架上做突变扫描。</p>
       <div class="grid g2">
@@ -1404,7 +1404,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <span class="kicker a">03 · 抗体应用</span>
         <h2>把 ProteinMPNN / ThermoMPNN 用在抗体改造上<span class="en">Practical antibody workflows</span></h2>
       </div>
-      <p class="lead">在抗体项目中，MPNN 类工具通常不单独使用，而是嵌入“结构 → 设计 → 过滤 → 实验”的流水线。下面是四类最常见、也最容易落地的用法。</p>
+      <p class="lead">在抗体项目中，MPNN 类工具通常不会单独使用，而是放在“结构 → 设计 → 过滤 → 实验”这条流程里。下面列出四类常见的用法。</p>
       <div class="grid g2">
         <div class="card" style="border-top:4px solid var(--blue)">
           <span class="tag blue">场景 1</span>
@@ -1428,7 +1428,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         </div>
       </div>
 
-      <h4 style="margin-top:20px">一个可执行的设计循环</h4>
+      <h4 style="margin-top:20px">典型设计流程</h4>
       <div class="flow">
         <div class="flow-step"><span class="n">1</span><b>拿结构</b><span>晶体/冷冻电镜/AF3，检查 pLDDT 与界面</span></div>
         <div class="flow-step"><span class="n">2</span><b>定位点</b><span>CDR、框架表面、PTM、界面</span></div>
@@ -1459,9 +1459,9 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
     <section class="section" id="tools">
       <div class="section-head">
         <span class="kicker">04 · 工具导航</span>
-        <h2>站内与仓库工具：把流程串起来<span class="en">Tools that support the antibody workflow</span></h2>
+        <h2>站内与仓库工具：按流程整理<span class="en">Tools that support the antibody workflow</span></h2>
       </div>
-      <p class="lead">工具的价值在于“接得上流程”。下面按任务分组：序列分析 → 编号/分区 → 建库引物 → 结构/设计 → 靶点调研。仓库内工具多为纯前端、离线可用；Python 工具需按各自 README 配置环境。</p>
+      <p class="lead">工具是否有用，主要看它能不能接进现有流程。下面按任务分组：序列分析 → 编号/分区 → 建库引物 → 结构/设计 → 靶点调研。仓库内工具多为纯前端、离线可用；Python 工具需要按各自 README 配置环境。</p>
 
       <h3>重点推荐</h3>
       <div class="grid g2">
@@ -1501,7 +1501,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         </div>
         <div class="tool-card">
           <div class="top"><span class="badge" style="background:#b45309">His</span><div><h4>His-mut 组氨酸突变引物</h4><div class="sub">tools/his-mut</div></div></div>
-          <p>从 FASTA 定位突变点，生成多点组氨酸突变引物，适合金属配位/亲和纯化改造。</p>
+          <p>从 FASTA 定位突变点，生成组氨酸突变引物，用于组氨酸突变改造抗体，获得 pH 敏感型抗体。</p>
           <div class="links"><a href="../his-mut/Hismut.html">打开 →</a></div>
         </div>
         <div class="tool-card">
@@ -1525,7 +1525,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         </div>
         <div class="tool-card">
           <div class="top"><span class="badge" style="background:#4338ca">IT</span><div><h4>免疫靶点关系图谱</h4><div class="sub">tools/immune-target-map</div></div></div>
-          <p>检查点/共刺激、细胞因子、趋化因子与药物证据网络；做靶点选择与机制梳理时非常直观。</p>
+          <p>检查点/共刺激、细胞因子、趋化因子与药物证据网络；做靶点选择与机制梳理时比较直观。</p>
           <div class="links"><a href="../immune-target-map/index.html">打开 →</a></div>
         </div>
         <div class="tool-card">
@@ -1547,7 +1547,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
 
       <div class="callout key">
         <b class="lbl">本机流水线的配套模块</b>
-        <p>本机 Humanization 流水线还带一组围绕人源化决策的分析模块（人源度评分、稳定性预测、免疫原性、PTM 暴露、pI/电荷、TAP 可开发性、结构预测、ProteinMPNN 适配器）。它们按决策点串联，而不是独立清单，汇总见 <a href="#hum-toolchain">配套分析模块</a>。</p>
+        <p>本机 Humanization 流水线还带一组围绕人源化决策的分析模块（人源度评分、稳定性预测、免疫原性、PTM 暴露、pI/电荷、TAP 可开发性、结构预测、ProteinMPNN 适配器）。这些模块按决策点组织，汇总见 <a href="#hum-toolchain">配套分析模块</a>。</p>
       </div>
       <div class="callout">
         <b class="lbl">离线说明</b>
@@ -1589,7 +1589,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
     <section class="section" id="tools-choice">
       <div class="section-head">
         <span class="kicker">04 · 决策</span>
-        <h2>按任务选工具：一张表走完流程<span class="en">A practical tool selection matrix</span></h2>
+        <h2>按任务选工具<span class="en">A practical tool selection matrix</span></h2>
       </div>
       <div class="table-wrap">
         <table>
@@ -1645,7 +1645,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       <details class="gloss"><summary>SPR / BLI</summary><div class="body">表面等离子共振 / 生物层干涉，实时测量结合与解离，得到 k<sub>on</sub>、k<sub>off</sub>、K<sub>D</sub>。实验设计需注意抗原密度、质量转移与 avidity。</div></details>
       <details class="gloss"><summary>SEC / DSF / AC-SINS</summary><div class="body">SEC 测纯度与聚集；DSF 测热稳定性 Tm；AC-SINS/CSI-BLI 评估自相互作用与聚集倾向；HIC 评估疏水性。</div></details>
       <details class="gloss"><summary>NNK / NNS 简并密码子</summary><div class="body">NNK/NNS 共 32 个密码子，其中 31 个编码 20 种氨基酸、1 个为终止密码子（TAG），需在筛选与测序分析中排除。用于 CDR 随机化或“鼠源/人源二选一”的简并库设计。</div></details>
-      <details class="gloss"><summary>Golden Gate 组装</summary><div class="body">利用 II 型限制酶（BsaI、BsmBI、SapI 等）在识别位点外切割，产生自定义 4-nt 黏性末端，实现一锅法、定向、无缝的多片段组装；适合建库。</div></details>
+      <details class="gloss"><summary>Golden Gate 组装</summary><div class="body">利用 II 型限制酶（BsaI、BsmBI、SapI 等）在识别位点外切割，产生自定义 4-nt 黏性末端，实现一锅法、定向、无痕的多片段组装；适合建库。</div></details>
       <details class="gloss"><summary>噬菌体展示 / 淘选（panning）</summary><div class="body">scFv 以 VH–linker–VL–pIII 融合展示；Fab 通常仅 VH–CH1 与 pIII 融合，VL–CL 独立共表达并在周质组装。用固定化抗原多轮捕获、洗涤、洗脱，富集结合克隆。亲和力成熟常结合降低抗原浓度、延长洗涤与竞争淘选。</div></details>
       <details class="gloss"><summary>SDR / paratope / epitope</summary><div class="body">SDR（specificity-determining residues）是 CDR 中直接决定特异性的残基；paratope 是抗体侧的结合面；epitope 是抗原侧被识别的区域。</div></details>
 
