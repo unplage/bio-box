@@ -147,7 +147,6 @@ test("html: 交互增强钩子齐备", () => {
   assert.ok(html.includes('id="tocSearch"'));
   assert.ok(html.includes('id="printRibbons"'));
   assert.ok(html.includes('id="printBtn"'));
-  assert.ok(html.includes('id="case-4d5"'), "缺少 4D5 案例章节");
   for (const hook of ["renderPrintRibbons", "openLightbox", "filterToc", "beforeprint", "table-hint"]) {
     assert.ok(html.includes(hook), "缺少交互钩子 " + hook);
   }

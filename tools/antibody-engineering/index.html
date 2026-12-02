@@ -360,7 +360,6 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       <li class="sub"><a href="#tool-compare">三方案对比</a></li>
       <li><a href="#hum-qc">人源度与结构 QC</a></li>
       <li><a href="#hum-toolchain">配套分析模块</a></li>
-      <li><a href="#case-4d5">4D5 同胚系运行与上市序列比对</a></li>
       <li class="grp">02 · 亲和力成熟</li>
       <li><a href="#maturation">亲和力成熟总览</a></li>
       <li><a href="#mat-virtual">虚拟亲和力成熟</a></li>
@@ -1080,63 +1079,6 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <b class="lbl">刻意不进主线的模块</b>
         <p>专利同源 / FTO 分析、USAN 命名报告、高浓度粘度预测与通用溶解度筛查依赖特定数据库、授权或本地环境，且更偏合规与制剂后期，不适合作为人源化培训主线；应放在“延伸检查”按需启用。本页只描述作用与边界，不写入本地数据、样本名或运行路径。</p>
       </div>
-    </section>
-
-    <section class="section" id="case-4d5">
-      <div class="section-head">
-        <span class="kicker t">01 · 案例</span>
-        <h2>4D5 人源化：同胚系运行与上市抗体序列比对<span class="en">Forced-germline run on 4D5, diffed against trastuzumab</span></h2>
-      </div>
-      <p class="lead">输入为公开鼠源 4D5 Fab 的 VH / VL（Kabat 编号）。受体胚系按曲妥珠单抗的类别锁定：VH <code>IGHV3-66*01 + IGHJ4*01</code>，VL <code>IGKV1-39*01 + IGKJ1*01</code>。下面为本轮人源化输出，以及与曲妥珠单抗公开可变区序列（VH 120 aa / VL 107 aa）的逐位差异。</p>
-
-      <h3>1. 输入与 CDR 注释</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>链</th><th>长度</th><th>CDR1（Kabat）</th><th>CDR2（Kabat）</th><th>CDR3（Kabat）</th></tr></thead>
-          <tbody>
-            <tr><td>VH</td><td>120 aa</td><td><code>DTYIH</code></td><td><code>YINPYNGVTKYNQKFKG</code></td><td><code>WGGDGFYAMDY</code></td></tr>
-            <tr><td>VL</td><td>107 aa</td><td><code>RASQDVNTAVA</code></td><td><code>SASFLYS</code></td><td><code>QQHYTTPPT</code></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="small muted">回复突变按 Kabat 位点讨论，胚系比对按 IMGT；表内 CDR 为 Kabat 定义。</p>
-
-      <h3>2. 锁定胚系后的输出</h3>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>链</th><th>胚系</th><th>差异位点（T1 / T2 / T3）</th><th>纯移植人源度 Kabat / Chothia / AbM / IMGT</th><th>回补位点 V0 / V1 / V2 / V3 / Vmin</th></tr></thead>
-          <tbody>
-            <tr><td>VH</td><td><code>IGHV3-66*01</code> + <code>IGHJ4*01</code></td><td>35（6 / 4 / 25）</td><td>100 / 95.9 / 95.9 / 95.9 %</td><td>0 / 6 / 10 / 18 / 6</td></tr>
-            <tr><td>VL</td><td><code>IGKV1-39*01</code> + <code>IGKJ1*01</code></td><td>11（0 / 1 / 10）</td><td>100 / 100 / 100 / 100 %</td><td>0 / 0 / 1 / 9 / 0</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="small muted">V2 = T1 + T2；V3 = T1 + T2 + 部分 T3；Vmin = 最小回补集。本轮 V2a / V2b 与 V1 序列相同。</p>
-
-      <h3>3. 与曲妥珠单抗序列的差异</h3>
-      <p>按相同 Kabat 位点逐位比对，统计各变体与上市序列不同的残基数：</p>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>变体</th><th>VH 差异位点</th><th>VL 差异位点</th><th>差异分布</th></tr></thead>
-          <tbody>
-            <tr><td>V0（纯移植）</td><td>16</td><td>1（L66 G/R）</td><td>VH：CDR-H2 9 处 + FR 7 处</td></tr>
-            <tr><td>V1</td><td>17</td><td>1</td><td>VH：FR 差异增至 8 处</td></tr>
-            <tr><td>V2</td><td>19</td><td>0</td><td>VL 与上市序列 107/107 一致</td></tr>
-            <tr><td>V3</td><td>27</td><td>8</td><td>VH FR 18 处；VL 新增 8 处 FR 差异</td></tr>
-            <tr><td>Vmin</td><td>17</td><td>1</td><td>与 V1 相同的 FR 回补集</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>VH V2 的 19 处差异中，CDR-H2 占 9 处：H50 Y/R、H52 N/Y、H53 Y/T、H56 V/Y、H58 K/R、H60 N/A、H61 Q/D、H62 K/S、H63 F/V（左为本轮、右为上市序列）；FR 占 10 处：H27 Y/F、H28 T/N、H29 F/I、H30 T/K、H48 I/V、H49 G/A、H67 A/F、H69 L/I、H71 S/A、H73 K/T。CDR-H1（<code>DTYIH</code>）与 CDR-H3（<code>WGGDGFYAMDY</code>）与上市序列一致。</p>
-      <p>CDR-H2 是差异最集中的段落：本轮保留供体 <code>YINPYNGVTKYNQKFKG</code>，上市序列为 <code>RIYPTNGYTRYADSVKG</code>；两者在 H51、H52A、H54、H55、H57、H59、H64、H65 相同。FR 上，纯移植 V0 已与上市序列在 H28/H29/H30/H49/H71/H73/H78 不同；V2 回补后又在 H27/H48/H67/H69 等位点保留供体残基，FR 差异增至 10 处。VL 的 V2 与上市序列完全一致；V0 仅在 L66 不同（G/R），V3 新增 8 处 FR 差异。</p>
-
-      <h3>4. 本轮检查的位点</h3>
-      <div class="grid g3">
-        <div class="card"><span class="tag amber">PTM</span><h4 style="margin-top:6px">H54 NG</h4><p class="small">位于 CDR-H2 的 NG motif；本轮与上市序列在 H54–H55 相同，未纳入暴露度数据。</p></div>
-        <div class="card"><span class="tag amber">PTM</span><h4 style="margin-top:6px">H98 DG</h4><p class="small">位于 CDR-H3 的 DG motif；与上市序列在该位点一致。</p></div>
-        <div class="card"><span class="tag teal">结构</span><h4 style="margin-top:6px">CDR-RMSD</h4><p class="small">本轮未生成结构模型；序列比对显示 CDR-H1 / H3 一致，CDR-H2 有 9 处差异。</p></div>
-      </div>
-      <p class="small muted">本轮结果为序列层面比对；结构、表达、稳定性与结合数据未纳入。</p>
     </section>
 
     <section class="section" id="maturation">
