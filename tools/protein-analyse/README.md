@@ -18,7 +18,7 @@
 | 🌡️ KD 疏水性 | 平均 KD、滑动窗口剖面图、残基热图 | Kyte & Doolittle (1982) J Mol Biol |
 | 💧 抗体粘度 | 输入 VH/VL，预测 180 mg/mL 高浓度粘度、HI、Fv 净电荷与电荷不对称性，并给出风险分层 | Sharma et al. (2014) PNAS 序列模型；Eisenberg (1984) 疏水标度 |
 | 🔬 A280 浓度 | ε₂₈₀、mg/mL、mM/μM、1 mg/mL 吸光度 | Pace et al. (1995)：`ε = 5500·W + 1490·Y + 125·Cystine`；Beer-Lambert |
-| 🧪 摩尔换算 | 分子的量 (nmol/pmol)、摩尔浓度、质量/浓度互转 | `n = m/MW`，`c = n/V`，1 g/L ≡ 1 mg/mL |
+| 🧪 摩尔换算 | 质量/体积/质量浓度/摩尔浓度/物质的量任意换算，覆盖 g、mg、μg、ng、pg；L、mL、μL、nL；M、mM、μM、nM、pM、fM；mg/mL、μg/mL、ng/mL、g/L、μg/μL、ng/μL、mg/dL、% (w/v)；mol、mmol、μmol、nmol、pmol、fmol，并给出分子数 | `n = m/MW`，`c = n/V`，`c(g/L) = c(mol/L)·MW`，1 g/L ≡ 1 mg/mL |
 | 🧮 Tm 计算 | 引物 Tm、GC%、退火温度建议；支持单序列/批量 FASTA/每行一条序列与 CSV 导出 | 完全复刻 `tools/Tm-calculate/primer_Tm-calculator.py`：SantaLucia 最近邻参数 + 校准补偿 + Na⁺ 盐校正 |
 | 📚 参考手册 | 遗传密码子表、20 种氨基酸性质表（含分子式/结构式/残基质量）、IUPAC 简并碱基表、核酸定量换算、缓冲液/培养基、抗生素/母液、蛋白标签/蛋白酶、限制性内切酶、单位换算、荧光蛋白/报告基因；支持搜索与分类筛选 | NCBI 标准遗传密码（transl_table=1）；IUPAC 碱基歧义代码；ExPASy 残基质量；常用实验配方与试剂参数 |
 | 🧬 密码子优化 | 按 7 个物种的密码子偏好生成编码序列，排除酶切位点、控制 GC 窗口/聚聚体/CpG | Sharp & Li CAI + beam search（K=60）+ 局部同义修复；Kazusa CUD 频率表 |
@@ -152,7 +152,7 @@ open tools/protein-analyse/index.html   # macOS
 2. 切换标签页，点「⚡ 计算」得到结果；
 3. 「⚖️ 分子量 / pI」可选择 pKa 参数集与 Cys 二硫键处理方式；结果下方同时给出全部参数集的 pI 对比、Cys/PTM 提示与可靠性说明；
 4. A280 模块可配置光程与二硫键假设（氧化 Cystine ×125 / 还原不计）；
-5. 摩尔换算优先取「质量浓度」，否则用「质量 + 体积」；
+5. 摩尔换算先选「换算模式」（质量+体积 / 质量浓度→摩尔浓度 / 摩尔浓度→质量浓度 / 质量→物质的量 / 物质的量→质量），再选各自单位；体积可选填，填写后同时输出浓度。结果同时列全部单位换算表；
 6. 「📚 参考手册」无需输入序列，可直接查询密码子/氨基酸/简并碱基，以及核酸定量、缓冲液/培养基、抗生素/母液、蛋白标签/蛋白酶、限制性内切酶、单位换算、荧光蛋白/报告基因；
 7. 「🧬 密码子优化」读取同一序列输入：选物种 → 点选要排除的酶切位点 → ⚡ 开始优化 → 下载 FASTA。
 8. 「💧 抗体粘度」在独立输入框分别粘贴 VH/VL 可变区（FASTA 或纯序列）→ ⚡ 计算粘度；示例按钮可载入曲妥珠单抗 Fv 对照。
@@ -173,7 +173,7 @@ node tools/protein-analyse/tests/run.js fasta    # 只跑名字含 "fasta" 的�
 PROTEIN_ANALYSE_HTML=<path> tools/protein-analyse/tests/run.js   # 指定被测页面
 ```
 
-零依赖（仅 Node 内置模块）：覆盖 FASTA 标题行切分、多行拼接、无标题行兜底、每行一条模式、非标准字符过滤、与单条 `parseSeq` 清洗规则一致性、批量 MW/pI 与单条路径逐位一致、计数预计算不改变 `netCharge`、空序列计入失败、批量规模性能，以及批量表格渲染与空输入提示。
+零依赖（仅 Node 内置模块）：覆盖 FASTA 标题行切分、多行拼接、无标题行兜底、每行一条模式、非标准字符过滤、与单条 `parseSeq` 清洗规则一致性、批量 MW/pI 与单条路径逐位一致、计数预计算不改变 `netCharge`、空序列计入失败、批量规模性能，以及批量表格渲染与空输入提示；摩尔换算覆盖质量+体积、摩尔浓度↔质量浓度、物质的量→质量、g/L↔mg/mL 等价、科学计数格式化与缺少 MW 的报错。
 
 ## 核心公式
 
@@ -187,6 +187,7 @@ c(M)    = A280 / (ε · l)
 c(mg/mL)= A280 · MW / (ε · l)      # 因 1 g/L ≡ 1 mg/mL
 n(mol)  = m(g) / MW
 c(M)    = n / V(L)
+c(g/L)  = c(M) · MW               # 1 g/L ≡ 1 mg/mL
 η(cP)   = 10^[0.15 + 1.26·HI − 0.043·q − 0.020·q_sym]
           q = q_VH + q_VL（pH 5.5）；q_sym = q_VH·q_VL
           HI = −Σ疏水 E / Σ亲水 E（Eisenberg 1984）

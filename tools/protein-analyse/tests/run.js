@@ -58,7 +58,8 @@ function loadApi() {
         "AA_MASS", "WATER", "PKA_SETS", "PKA_SET_ORDER",
         "parseSeq", "countResidues", "molecularWeight", "effectiveCysCount",
         "netCharge", "isoelectricPoint",
-        "piCleanLine", "piParseFasta", "piComputeBatch", "calcPiBatch"
+        "piCleanLine", "piParseFasta", "piComputeBatch", "calcPiBatch",
+        "calcMolar", "resetMolar", "onMolarModeChange", "fmtMolar"
     ];
     const factory = new Function(
         "document", "window", "navigator", "location", "console", "alert",
@@ -240,6 +241,84 @@ runTest("ui: 空输入触发提示且不产生结果", () => {
     A.calcPiBatch();
     assert(A.alerts.length > before, "应弹出提示");
     assertEq(A.batchLastRun, null, "无结果");
+});
+
+/* ── 摩尔换算 ── */
+function setMolarInputs(fields) {
+    const doc = A.document;
+    for (const [id, val] of Object.entries(fields)) doc.getElementById(id).value = String(val);
+}
+function molarStatsHtml() { return A.document.getElementById("molarStats").innerHTML; }
+function molarDetailHtml() { return A.document.getElementById("molarDetail").innerHTML; }
+
+runTest("molar: 质量 + 体积 → 浓度与物质的量 (1 mg / 1 mL, 100 kDa)", () => {
+    A.resetMolar();
+    setMolarInputs({
+        molarMode: "mass_vol", mwInput: 100000,
+        massValue: 1, massUnit: "mg", volValue: 1, volUnit: "mL"
+    });
+    A.calcMolar();
+    const stats = molarStatsHtml();
+    assert(stats.includes("10</b><span>物质的量 (nmol)"), "应为 10 nmol：" + stats);
+    assert(stats.includes("10</b><span>摩尔浓度 (μM)"), "应为 10 μM");
+    assert(stats.includes("1000</b><span>质量 (μg)"), "应为 1000 μg");
+    assert(molarDetailHtml().includes("μmol") && molarDetailHtml().includes("pmol"), "明细表含多单位");
+});
+
+runTest("molar: 摩尔浓度 → 质量浓度 (1 μM, 50 kDa = 0.05 mg/mL)", () => {
+    A.resetMolar();
+    setMolarInputs({
+        molarMode: "molar_to_mass_conc", mwInput: 50000,
+        molarConcValue: 1, molarConcUnit: "uM"
+    });
+    A.calcMolar();
+    assert(molarStatsHtml().includes("0.05</b><span>质量浓度 (mg/mL)"), "应为 0.05 mg/mL");
+});
+
+runTest("molar: 质量浓度 → 摩尔浓度 (1 mg/mL, 50 kDa = 20 μM)", () => {
+    A.resetMolar();
+    setMolarInputs({
+        molarMode: "mass_conc_to_molar", mwInput: 50000,
+        massConcValue: 1, massConcUnit: "mg/mL"
+    });
+    A.calcMolar();
+    assert(molarStatsHtml().includes("20</b><span>摩尔浓度 (μM)"), "应为 20 μM");
+});
+
+runTest("molar: 物质的量 → 质量 (10 pmol, 100 kDa = 1 μg)", () => {
+    A.resetMolar();
+    setMolarInputs({
+        molarMode: "moles_to_mass", mwInput: 100000,
+        molesValue: 10, molesUnit: "pmol"
+    });
+    A.calcMolar();
+    assert(molarStatsHtml().includes("1</b><span>质量 (μg)"), "应为 1 μg");
+});
+
+runTest("molar: 单位换算正确 (1 g/L = 1 mg/mL = 1000 μg/mL)", () => {
+    A.resetMolar();
+    setMolarInputs({
+        molarMode: "mass_conc_to_molar", mwInput: 50000,
+        massConcValue: 1, massConcUnit: "g/L"
+    });
+    A.calcMolar();
+    assert(molarStatsHtml().includes("1</b><span>质量浓度 (mg/mL)"), "g/L→mg/mL");
+    assert(molarStatsHtml().includes("1000</b><span>质量浓度 (μg/mL)"), "→μg/mL");
+});
+
+runTest("molar: 缺少分子量时提示错误", () => {
+    A.resetMolar();
+    A.document.getElementById("seqInput").value = "";
+    setMolarInputs({ molarMode: "mass_vol", mwInput: "", massValue: 1, massUnit: "mg" });
+    A.calcMolar();
+    assert(A.document.getElementById("errorArea").textContent.includes("分子量"), "应提示分子量");
+});
+
+runTest("molar: 数值格式化覆盖科学计数与大数", () => {
+    assertEq(A.fmtMolar(0.000012345), "1.2345e-5", "小数转科学计数");
+    assertEq(A.fmtMolar(123456), "1.2346e+5", "大数转科学计数");
+    assertEq(A.fmtMolar(1.23456), "1.235", "常规保留 4 位有效数字");
+    assertEq(A.fmtMolar(0), "0", "零值");
 });
 
 console.log("");

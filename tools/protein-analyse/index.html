@@ -156,6 +156,14 @@
     }
     .field input:focus, .field select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,115,232,.13); background: #fff; }
     .field .unit { font-size: .72rem; color: var(--text-2); margin-top: .25rem; }
+    .in-unit { display: flex; gap: .4rem; }
+    .in-unit input { flex: 1 1 auto; min-width: 0; }
+    .in-unit select { flex: 0 0 auto; width: auto; max-width: 46%; padding-right: 1.4rem; }
+    .molar-table { width: 100%; border-collapse: collapse; font-size: .84rem; margin-top: .9rem; }
+    .molar-table th, .molar-table td { border: 1px solid var(--border); padding: .42rem .6rem; text-align: left; }
+    .molar-table th { background: var(--primary); color: #fff; font-weight: 600; white-space: nowrap; }
+    .molar-table td.val { text-align: right; font-variant-numeric: tabular-nums; }
+    .molar-group { font-weight: 700; color: var(--text-2); background: #f1f5f9; }
 
     /* ── 疏水性热图 ── */
     .hydro-wrap { overflow-x: auto; margin-top: .9rem; }
@@ -435,38 +443,116 @@
     <!-- ═══ 面板 4：摩尔换算 ═══ -->
     <div class="panel" id="panel-molar">
         <div class="card">
-            <h2><span class="ico">🧪</span>摩尔浓度 / 分子的量计算</h2>
+            <h2><span class="ico">🧪</span>摩尔浓度 / 质量浓度 / 物质的量换算</h2>
             <div class="form-grid">
                 <div class="field">
-                    <label>质量 (g)</label>
-                    <input type="number" id="massG" value="0.001" step="any" min="0">
-                    <div class="unit">或按下方模式换算</div>
+                    <label>换算模式</label>
+                    <select id="molarMode" onchange="onMolarModeChange()">
+                        <option value="mass_vol" selected>质量 + 体积 → 浓度与物质的量</option>
+                        <option value="mass_conc_to_molar">质量浓度 → 摩尔浓度</option>
+                        <option value="molar_to_mass_conc">摩尔浓度 → 质量浓度</option>
+                        <option value="mass_to_moles">质量 → 物质的量</option>
+                        <option value="moles_to_mass">物质的量 → 质量</option>
+                    </select>
+                    <div class="unit">选择已知量，其余结果自动补齐</div>
                 </div>
                 <div class="field">
                     <label>分子量 MW (Da)</label>
-                    <input type="number" id="mwInput" placeholder="留空则自动取序列 MW">
+                    <input type="number" id="mwInput" step="any" min="0" placeholder="留空则自动取序列 MW">
                     <div class="unit">默认使用上方输入序列的计算值</div>
                 </div>
-                <div class="field">
-                    <label>溶液体积 (mL)</label>
-                    <input type="number" id="volMl" value="1.0" step="any" min="0">
-                    <div class="unit">用于浓度换算</div>
+            </div>
+
+            <div class="form-grid">
+                <div class="field" id="molarMassGroup">
+                    <label>质量</label>
+                    <div class="in-unit">
+                        <input type="number" id="massValue" value="1" step="any" min="0">
+                        <select id="massUnit">
+                            <option value="mg" selected>mg</option>
+                            <option value="g">g</option>
+                            <option value="ug">μg</option>
+                            <option value="ng">ng</option>
+                            <option value="pg">pg</option>
+                        </select>
+                    </div>
+                    <div class="unit" id="molarMassHint">质量</div>
                 </div>
-                <div class="field">
-                    <label>或直接输入质量浓度 (mg/mL)</label>
-                    <input type="number" id="concMgMl" placeholder="如 1.0">
-                    <div class="unit">与「质量」二选一优先使用本项</div>
+                <div class="field" id="molarVolGroup">
+                    <label>溶液体积</label>
+                    <div class="in-unit">
+                        <input type="number" id="volValue" value="1" step="any" min="0" placeholder="可留空">
+                        <select id="volUnit">
+                            <option value="mL" selected>mL</option>
+                            <option value="L">L</option>
+                            <option value="uL">μL</option>
+                            <option value="nL">nL</option>
+                        </select>
+                    </div>
+                    <div class="unit" id="molarVolHint">可选；填写后可换算浓度</div>
+                </div>
+                <div class="field" id="massConcGroup">
+                    <label>质量浓度</label>
+                    <div class="in-unit">
+                        <input type="number" id="massConcValue" value="1" step="any" min="0">
+                        <select id="massConcUnit">
+                            <option value="mg/mL" selected>mg/mL</option>
+                            <option value="ug/mL">μg/mL</option>
+                            <option value="ng/mL">ng/mL</option>
+                            <option value="g/L">g/L</option>
+                            <option value="mg/L">mg/L</option>
+                            <option value="ug/L">μg/L</option>
+                            <option value="ug/uL">μg/μL</option>
+                            <option value="ng/uL">ng/μL</option>
+                            <option value="mg/dL">mg/dL</option>
+                            <option value="%(w/v)">% (w/v)</option>
+                        </select>
+                    </div>
+                    <div class="unit">如 1 mg/mL = 1 g/L</div>
+                </div>
+                <div class="field" id="molarConcGroup">
+                    <label>摩尔浓度</label>
+                    <div class="in-unit">
+                        <input type="number" id="molarConcValue" value="1" step="any" min="0">
+                        <select id="molarConcUnit">
+                            <option value="uM" selected>μM</option>
+                            <option value="M">M</option>
+                            <option value="mM">mM</option>
+                            <option value="nM">nM</option>
+                            <option value="pM">pM</option>
+                            <option value="fM">fM</option>
+                        </select>
+                    </div>
+                    <div class="unit">M = mol/L</div>
+                </div>
+                <div class="field" id="molesGroup">
+                    <label>物质的量</label>
+                    <div class="in-unit">
+                        <input type="number" id="molesValue" value="1" step="any" min="0">
+                        <select id="molesUnit">
+                            <option value="pmol" selected>pmol</option>
+                            <option value="mol">mol</option>
+                            <option value="mmol">mmol</option>
+                            <option value="umol">μmol</option>
+                            <option value="nmol">nmol</option>
+                            <option value="fmol">fmol</option>
+                        </select>
+                    </div>
+                    <div class="unit">n = m / MW</div>
                 </div>
             </div>
+
             <div class="row">
                 <button class="btn" onclick="calcMolar()">⚡ 计算</button>
+                <button class="btn btn-ghost btn-sm" onclick="resetMolar()">↺ 重置</button>
             </div>
             <div class="formula">
-                <b>分子的量</b>：<code>n(mol) = m(g) / MW(g/mol)</code><br>
-                <b>摩尔浓度</b>：<code>c(mol/L) = n / V(L)</code>；<code>c(μM) = c(mol/L) × 10⁶</code><br>
-                <b>反向</b>：<code>m(g) = c(mol/L) × V(L) × MW</code>
+                <b>核心关系</b>：<code>n(mol) = m(g) / MW(g/mol)</code>，<code>c(mol/L) = n / V(L)</code>，<code>c(g/L) = c(mol/L) × MW</code><br>
+                <b>单位等式</b>：<code>1 g/L = 1 mg/mL</code>，<code>1 μg/μL = 1 mg/mL</code>，<code>1 M = 10³ mM = 10⁶ μM = 10⁹ nM</code><br>
+                <b>分子数</b>：<code>N = n × 6.02214076 × 10²³</code>
             </div>
             <div class="stats" id="molarStats" style="display:none"></div>
+            <div id="molarDetail"></div>
         </div>
     </div>
 
@@ -1579,57 +1665,211 @@ function calcA280() {
    4. 摩尔换算
    ═══════════════════════════════════════════════════════════ */
 
+const MOLAR_MASS_UNITS = { g: 1, mg: 1e-3, ug: 1e-6, ng: 1e-9, pg: 1e-12 };
+const MOLAR_VOL_UNITS = { L: 1, mL: 1e-3, uL: 1e-6, nL: 1e-9 };
+const MOLAR_CONC_UNITS = { M: 1, mM: 1e-3, uM: 1e-6, nM: 1e-9, pM: 1e-12, fM: 1e-15 };
+const MASS_CONC_UNITS = {
+    "g/L": 1, "mg/mL": 1, "ug/uL": 1, "mg/L": 1e-3, "ug/mL": 1e-3,
+    "ng/uL": 1e-3, "ug/L": 1e-6, "ng/mL": 1e-6, "pg/mL": 1e-9, "mg/dL": 1e-2, "%(w/v)": 10
+};
+const MOLES_UNITS = { mol: 1, mmol: 1e-3, umol: 1e-6, nmol: 1e-9, pmol: 1e-12, fmol: 1e-15 };
+const MOLAR_GROUPS = ["molarMassGroup", "molarVolGroup", "massConcGroup", "molarConcGroup", "molesGroup"];
+
+function fmtMolar(x) {
+    if (x === null || x === undefined || !isFinite(x)) return "—";
+    if (x === 0) return "0";
+    const a = Math.abs(x);
+    if (a >= 1e5 || a < 1e-4) {
+        return x.toExponential(4).replace(/\.?0+e/, "e");
+    }
+    const digits = Math.max(0, Math.min(8, 4 - Math.floor(Math.log10(a)) - 1));
+    return x.toFixed(digits).replace(/(\.\d*?)0+$/, "$1").replace(/\.$/, "");
+}
+
+function molarUnitValue(valueId, unitId, table) {
+    const raw = parseFloat(document.getElementById(valueId).value);
+    const unit = document.getElementById(unitId).value;
+    return { value: isFinite(raw) ? raw : NaN, factor: table[unit] || 1, unit: unit };
+}
+
+function onMolarModeChange() {
+    const mode = document.getElementById("molarMode").value;
+    const show = {
+        molarMassGroup: mode === "mass_vol" || mode === "mass_to_moles",
+        molarVolGroup: true,
+        massConcGroup: mode === "mass_conc_to_molar",
+        molarConcGroup: mode === "molar_to_mass_conc",
+        molesGroup: mode === "moles_to_mass"
+    };
+    MOLAR_GROUPS.forEach(id => {
+        document.getElementById(id).style.display = show[id] ? "" : "none";
+    });
+    document.getElementById("molarMassHint").textContent =
+        mode === "mass_vol" ? "必填" : "必填；体积可选";
+    document.getElementById("molarVolHint").textContent =
+        mode === "mass_vol" ? "必填；用于计算浓度" : "可选；填写后可同时换算质量/物质的量";
+}
+
+function resetMolar() {
+    document.getElementById("mwInput").value = "";
+    document.getElementById("massValue").value = "1";
+    document.getElementById("massUnit").value = "mg";
+    document.getElementById("volValue").value = "1";
+    document.getElementById("volUnit").value = "mL";
+    document.getElementById("massConcValue").value = "1";
+    document.getElementById("massConcUnit").value = "mg/mL";
+    document.getElementById("molarConcValue").value = "1";
+    document.getElementById("molarConcUnit").value = "uM";
+    document.getElementById("molesValue").value = "1";
+    document.getElementById("molesUnit").value = "pmol";
+    document.getElementById("molarStats").style.display = "none";
+    document.getElementById("molarStats").innerHTML = "";
+    document.getElementById("molarDetail").innerHTML = "";
+    document.getElementById("errorArea").classList.remove("show");
+}
+
 function calcMolar() {
     const err = document.getElementById("errorArea");
+    const fail = (msg) => { err.textContent = msg; err.classList.add("show"); };
+
     const mwIn = parseFloat(document.getElementById("mwInput").value);
     const seq = parseSeq(document.getElementById("seqInput").value).seq;
-    let mw = mwIn > 0 ? mwIn : (seq ? molecularWeight(seq) : 0);
+    const mw = mwIn > 0 ? mwIn : (seq ? molecularWeight(seq) : 0);
     if (!mw || mw <= 0) {
-        err.textContent = "请提供分子量（输入序列自动计算，或手动填写 MW）。";
-        err.classList.add("show");
+        fail("请提供分子量（输入序列自动计算，或手动填写 MW）。");
         return;
     }
+
+    const mode = document.getElementById("molarMode").value;
+    const mass = molarUnitValue("massValue", "massUnit", MOLAR_MASS_UNITS);
+    const vol = molarUnitValue("volValue", "volUnit", MOLAR_VOL_UNITS);
+    const mconc = molarUnitValue("molarConcValue", "molarConcUnit", MOLAR_CONC_UNITS);
+    const gconc = molarUnitValue("massConcValue", "massConcUnit", MASS_CONC_UNITS);
+    const moles = molarUnitValue("molesValue", "molesUnit", MOLES_UNITS);
+
+    let massG = null, volL = null, cMolL = null, cGL = null, nMol = null;
+
+    if (mode === "mass_vol") {
+        if (!(mass.value > 0)) { fail("请输入质量（需大于 0）。"); return; }
+        if (!(vol.value > 0)) { fail("该模式需要溶液体积，请输入大于 0 的体积。"); return; }
+        massG = mass.value * mass.factor;
+        volL = vol.value * vol.factor;
+        nMol = massG / mw;
+        cMolL = nMol / volL;
+        cGL = massG / volL;
+    } else if (mode === "mass_conc_to_molar") {
+        if (!(gconc.value > 0)) { fail("请输入质量浓度（需大于 0）。"); return; }
+        cGL = gconc.value * gconc.factor;
+        cMolL = cGL / mw;
+        if (vol.value > 0) {
+            volL = vol.value * vol.factor;
+            massG = cGL * volL;
+            nMol = cMolL * volL;
+        }
+    } else if (mode === "molar_to_mass_conc") {
+        if (!(mconc.value > 0)) { fail("请输入摩尔浓度（需大于 0）。"); return; }
+        cMolL = mconc.value * mconc.factor;
+        cGL = cMolL * mw;
+        if (vol.value > 0) {
+            volL = vol.value * vol.factor;
+            nMol = cMolL * volL;
+            massG = cGL * volL;
+        }
+    } else if (mode === "mass_to_moles") {
+        if (!(mass.value > 0)) { fail("请输入质量（需大于 0）。"); return; }
+        massG = mass.value * mass.factor;
+        nMol = massG / mw;
+        if (vol.value > 0) {
+            volL = vol.value * vol.factor;
+            cMolL = nMol / volL;
+            cGL = massG / volL;
+        }
+    } else if (mode === "moles_to_mass") {
+        if (!(moles.value > 0)) { fail("请输入物质的量（需大于 0）。"); return; }
+        nMol = moles.value * moles.factor;
+        massG = nMol * mw;
+        if (vol.value > 0) {
+            volL = vol.value * vol.factor;
+            cMolL = nMol / volL;
+            cGL = massG / volL;
+        }
+    }
+
+    if (massG === null && nMol !== null) massG = nMol * mw;
+    if (nMol === null && massG !== null) nMol = massG / mw;
+    if (cGL === null && cMolL !== null) cGL = cMolL * mw;
+    if (cMolL === null && cGL !== null) cMolL = cGL / mw;
+
     err.classList.remove("show");
 
-    const volMl = parseFloat(document.getElementById("volMl").value) || 0;
-    const concIn = parseFloat(document.getElementById("concMgMl").value);
-    const massIn = parseFloat(document.getElementById("massG").value);
-
-    let massG, concMgMl;
-    if (concIn > 0) {
-        // 由质量浓度反推质量
-        concMgMl = concIn;
-        massG = concMgMl * volMl; // mg/mL × mL = mg → /1000 g
-        massG = massG / 1000;
-    } else if (massIn >= 0) {
-        massG = massIn;
-        concMgMl = volMl > 0 ? (massG * 1000) / volMl : 0; // g→mg / mL
-    } else {
-        err.textContent = "请填写质量或质量浓度。";
-        err.classList.add("show");
-        return;
-    }
-
-    const nMol = massG / mw;                 // mol
-    const volL = volMl / 1000;               // L
-    const cMolL = volL > 0 ? nMol / volL : 0;
-    const cUgMl = concMgMl * 1000;           // μg/mL
-    const nMolecules = nMol * 6.02214076e23; // Avogadro
+    const nMolecules = nMol !== null ? nMol * 6.02214076e23 : null;
 
     const stats = document.getElementById("molarStats");
+    const cards = [];
+    if (nMol !== null) {
+        cards.push('<div class="stat orange"><b>' + fmtMolar(nMol * 1e9) + '</b><span>物质的量 (nmol)</span></div>');
+        cards.push('<div class="stat purple"><b>' + fmtMolar(nMol * 1e12) + '</b><span>物质的量 (pmol)</span></div>');
+    }
+    if (cMolL !== null) {
+        cards.push('<div class="stat"><b>' + fmtMolar(cMolL * 1e6) + '</b><span>摩尔浓度 (μM)</span></div>');
+        cards.push('<div class="stat green"><b>' + fmtMolar(cMolL * 1e3) + '</b><span>摩尔浓度 (mM)</span></div>');
+    }
+    if (cGL !== null) {
+        cards.push('<div class="stat"><b>' + fmtMolar(cGL) + '</b><span>质量浓度 (mg/mL)</span></div>');
+        cards.push('<div class="stat green"><b>' + fmtMolar(cGL * 1e3) + '</b><span>质量浓度 (μg/mL)</span></div>');
+    }
+    if (massG !== null) {
+        cards.push('<div class="stat orange"><b>' + fmtMolar(massG * 1e6) + '</b><span>质量 (μg)</span></div>');
+    }
+    if (nMolecules !== null) {
+        cards.push('<div class="stat purple"><b>' + fmtMolar(nMolecules) + '</b><span>分子数 (个)</span></div>');
+    }
+    cards.push('<div class="stat"><b>' + fmtMolar(mw) + '</b><span>使用的 MW (Da)</span></div>');
     stats.style.display = "grid";
-    stats.innerHTML =
-        '<div class="stat"><b>' + (nMol * 1e9).toFixed(4) + '</b><span>分子的量 (nmol)</span></div>' +
-        '<div class="stat green"><b>' + (nMol * 1e12).toFixed(4) + '</b><span>分子的量 (pmol)</span></div>' +
-        '<div class="stat orange"><b>' + (cMolL * 1e3).toFixed(5) + '</b><span>摩尔浓度 (mM)</span></div>' +
-        '<div class="stat purple"><b>' + (cMolL * 1e6).toFixed(3) + '</b><span>摩尔浓度 (μM)</span></div>' +
-        '<div class="stat"><b>' + massG.toExponential(4) + '</b><span>质量 (g)</span></div>' +
-        '<div class="stat green"><b>' + (massG * 1e6).toFixed(2) + '</b><span>质量 (μg)</span></div>' +
-        '<div class="stat orange"><b>' + concMgMl.toFixed(4) + '</b><span>质量浓度 (mg/mL)</span></div>' +
-        '<div class="stat purple"><b>' + cUgMl.toFixed(4) + '</b><span>质量浓度 (μg/mL)</span></div>' +
-        '<div class="stat"><b>' + nMolecules.toExponential(3) + '</b><span>分子数 (个)</span></div>' +
-        '<div class="stat green"><b>' + mw.toFixed(2) + '</b><span>使用的 MW (Da)</span></div>';
+    stats.innerHTML = cards.join("");
+
+    const groups = [];
+    if (massG !== null) {
+        groups.push(["质量", [
+            ["g", massG], ["mg", massG * 1e3], ["μg", massG * 1e6],
+            ["ng", massG * 1e9], ["pg", massG * 1e12]
+        ]]);
+    }
+    if (nMol !== null) {
+        groups.push(["物质的量", [
+            ["mol", nMol], ["mmol", nMol * 1e3], ["μmol", nMol * 1e6],
+            ["nmol", nMol * 1e9], ["pmol", nMol * 1e12], ["fmol", nMol * 1e15]
+        ]]);
+        groups.push(["分子数", [["个", nMolecules]]]);
+    }
+    if (cGL !== null) {
+        groups.push(["质量浓度", [
+            ["g/L", cGL], ["mg/mL", cGL], ["μg/μL", cGL],
+            ["mg/L", cGL * 1e3], ["μg/mL", cGL * 1e3], ["ng/μL", cGL * 1e3],
+            ["μg/L", cGL * 1e6], ["ng/mL", cGL * 1e6], ["pg/mL", cGL * 1e9],
+            ["mg/dL", cGL * 1e2], ["% (w/v)", cGL / 10]
+        ]]);
+    }
+    if (cMolL !== null) {
+        groups.push(["摩尔浓度", [
+            ["M", cMolL], ["mM", cMolL * 1e3], ["μM", cMolL * 1e6],
+            ["nM", cMolL * 1e9], ["pM", cMolL * 1e12], ["fM", cMolL * 1e15]
+        ]]);
+    }
+
+    let html = '<table class="molar-table"><thead><tr><th>类别</th><th>单位</th><th style="text-align:right">数值</th></tr></thead><tbody>';
+    groups.forEach(([name, rows]) => {
+        rows.forEach((row, i) => {
+            html += "<tr>";
+            if (i === 0) html += '<td class="molar-group" rowspan="' + rows.length + '">' + name + "</td>";
+            html += "<td>" + row[0] + '</td><td class="val">' + fmtMolar(row[1]) + "</td></tr>";
+        });
+    });
+    html += "</tbody></table>";
+    document.getElementById("molarDetail").innerHTML = html;
 }
+
+onMolarModeChange();
 
 /* ═══════════════════════════════════════════════════════════
    UI
@@ -1659,6 +1899,7 @@ function clearSeq() {
     ["basicStats", "kdStats", "a280Stats", "molarStats"].forEach(id => {
         document.getElementById(id).style.display = "none";
     });
+    document.getElementById("molarDetail").innerHTML = "";
     document.getElementById("basicAA").style.display = "none";
     document.getElementById("hydroWrap").style.display = "none";
     document.getElementById("winChart").style.display = "none";
