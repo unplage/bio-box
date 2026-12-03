@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1d4ed8">
-<meta name="description" content="抗体工程化改造培训手册：抗体结构与 IMGT/Kabat 编号、抗体人源化（噬菌体展示与 CDR 移植/WeMol/BioPhi/本地流水线）、亲和力成熟（虚拟设计、Golden Gate 建库、噬菌体淘选）、ProteinMPNN/ThermoMPNN 原理与工具导航。">
+<meta name="description" content="抗体工程化改造培训手册：抗体结构与 IMGT/Kabat 编号、抗体人源化（优先 WeMol，BioPhi 交叉验证，本地流水线辅助复核）、亲和力成熟（虚拟设计、Golden Gate 建库、噬菌体淘选）、ProteinMPNN/ThermoMPNN 原理与工具导航。">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -317,7 +317,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
     </div>
     <div class="stats">
       <div class="stat"><b>4</b>套编号 / CDR 定义</div>
-      <div class="stat"><b>3</b>种计算机人源化方案</div>
+      <div class="stat"><b>WeMol</b>首选 + 2 种辅助验证</div>
       <div class="stat"><b>6 / 3</b>CDR（Fab / VHH）</div>
       <div class="stat"><b>9</b>种 germline 选择策略</div>
     </div>
@@ -354,12 +354,12 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       <li><a href="#hum-routes">两条技术路线</a></li>
       <li><a href="#hum-phage">实验筛选：噬菌体展示</a></li>
       <li><a href="#hum-graft">计算设计：CDR 移植</a></li>
-      <li class="sub"><a href="#tool-wemol">WeMol</a></li>
-      <li class="sub"><a href="#tool-biophi">BioPhi</a></li>
-      <li class="sub"><a href="#tool-local">本地 Humanization</a></li>
+      <li class="sub"><a href="#tool-wemol">WeMol（首选）</a></li>
+      <li class="sub"><a href="#tool-biophi">BioPhi（交叉验证）</a></li>
+      <li class="sub"><a href="#tool-local">本地 Humanization（辅助验证）</a></li>
       <li class="sub"><a href="#tool-compare">三方案对比</a></li>
       <li><a href="#hum-qc">人源度与结构 QC</a></li>
-      <li><a href="#hum-toolchain">配套分析模块</a></li>
+      <li><a href="#hum-toolchain">辅助分析模块</a></li>
       <li class="grp">02 · 亲和力成熟</li>
       <li><a href="#maturation">亲和力成熟总览</a></li>
       <li><a href="#mat-virtual">虚拟亲和力成熟</a></li>
@@ -396,7 +396,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       <p class="lead">抗体工程要处理的不只是几个氨基酸的替换，还包括序列注释、分子设计和实验验证这一整套流程。编号体系提供讨论位置的共同语言；人源化关系到分子能否用于人体；亲和力成熟决定药效是否够用；AI 序列设计则是在实验通量有限时扩大候选范围。</p>
       <div class="grid g4">
         <div class="card"><span class="tag blue">00 基础</span><h4 style="margin-top:8px">先把坐标对齐</h4><p class="small muted">抗体结构、CDR/FR、IMGT 与 Kabat 编号，以及它们在人源化与 QC 中的分工。</p></div>
-        <div class="card"><span class="tag teal">01 人源化</span><h4 style="margin-top:8px">降低免疫原性</h4><p class="small muted">实验筛选（噬菌体展示）与计算设计（CDR 移植 + 回复突变）两条路线，含三套工具详述。</p></div>
+        <div class="card"><span class="tag teal">01 人源化</span><h4 style="margin-top:8px">降低免疫原性</h4><p class="small muted">实验筛选（噬菌体展示）与计算设计（CDR 移植 + 回复突变）两条路线；工具以 WeMol 为主，BioPhi 与本地流水线辅助验证。</p></div>
         <div class="card"><span class="tag violet">02 亲和力成熟</span><h4 style="margin-top:8px">提高亲和力</h4><p class="small muted">虚拟突变扫描 + CDR 简并库 + Golden Gate 建库 + 多轮淘选与测序。</p></div>
         <div class="card"><span class="tag amber">03 AI 设计</span><h4 style="margin-top:8px">扩大搜索空间</h4><p class="small muted">ProteinMPNN / ThermoMPNN 的结构条件序列设计与稳定性预测。</p></div>
       </div>
@@ -810,7 +810,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <div class="step-pane active" data-step-pane="1">
           <h4 style="margin-top:0">选一个“最合适的”人源受体框架</h4>
           <p>不是只比 FR identity。综合评估：<strong>FR 同源性、CDR 同源性、canonical/vernier/interface（CVI）同源性、germline 使用频率、表达/稳定性记录、避免罕见 germline</strong>。VH 与 VL 应分别选择，并检查配对后的界面兼容性。</p>
-          <p class="small muted">常用输入：IMGT/V-QUEST、IgBLAST 的 V/J 指派；ANARCI 编号；本地流水线可一次比较 9 种策略（FR/CDR/综合/CVI/最小回复/Adimab 频率/Pioneer 频率/三轴/自动）。</p>
+          <p class="small muted">常用输入：IMGT/V-QUEST、IgBLAST 的 V/J 指派；ANARCI 编号；WeMol 等平台可给出 germline 候选与评分。本地流水线可作为补充，一次比较多种策略（FR/CDR/综合/CVI/最小回复/频率等），用于辅助核对。</p>
         </div>
         <div class="step-pane" data-step-pane="2">
           <h4 style="margin-top:0">把供体 CDR 放到受体框架上</h4>
@@ -820,7 +820,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <div class="step-pane" data-step-pane="3">
           <h4 style="margin-top:0">只回复结构真正需要的位点</h4>
           <p>对每个“供体 ≠ 人源 germline”的框架位点，按证据打分并分级：<strong>CDR 接触残基、抗原接触残基、Vernier zone、VH/VL 界面、canonical 支撑、埋藏核心</strong>优先；<strong>VHH hallmark、二硫键 Cys</strong> 禁止回复；表面暴露且无结构证据的位点通常保留人源。每个回复都会降低人源度并可能增加免疫原性，因此要“最小必要”。</p>
-          <p class="small muted">分级示例（本地流水线）：T1 必须回复 / T2 建议 / T3 可选 / KEEP_DONOR；并生成 V0→V1→V2→V3→Vmin→V_SDR→V_opt 的梯度。</p>
+          <p class="small muted">可选的本地辅助分级示例：T1 必须回复 / T2 建议 / T3 可选 / KEEP_DONOR，并生成 V0→V1→V2→V3→Vmin 等参考梯度；最终仍以主平台建议和实验验证为准。</p>
         </div>
         <div class="step-pane" data-step-pane="4">
           <h4 style="margin-top:0">表达、纯化、结合与结构验证</h4>
@@ -837,10 +837,10 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
 
     <section class="section" id="tool-wemol">
       <div class="section-head">
-        <span class="kicker t">01 · 方案 A</span>
+        <span class="kicker t">01 · 方案 A（首选）</span>
         <h2>WeMol：平台化的人源化与可开发性工作流<span class="en">Commercial antibody design platform</span></h2>
       </div>
-      <p class="lead">WeMol（唯信智算）是面向抗体设计的商业 Web 平台，人源化模块的公开定位是“<strong>CDR 移植 + 回复突变 + 结构建模 + 表位/可开发性评估 + 报告</strong>”。它把编号、germline 选择、移植、回复突变、结构模型和可开发性预测整合在一个界面里，适合需要快速产出可审阅报告、又缺少本地计算资源的团队。</p>
+      <p class="lead">WeMol（唯信智算）是<strong>本项目人源化的首选主设计平台</strong>。其面向抗体设计的商业 Web 平台把 CDR 移植、回复突变、结构建模、表位/可开发性评估和报告整合在一个界面里，适合快速产出可审阅的设计与报告；BioPhi 与本地流水线主要作为它的补充验证。</p>
 
       <div class="grid g2">
         <div class="card">
@@ -908,7 +908,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       <div class="grid g2" style="margin-top:14px">
         <div class="callout tip" style="margin:0">
           <b class="lbl">优势</b>
-          <p>开源免费、可复现、可审计；逐位点人源度比“只看 germline identity”更细；适合批量评估与作为本地流水线的独立交叉验证。</p>
+          <p>开源免费、可复现、可审计；逐位点人源度比“只看 germline identity”更细；适合批量评估，并作为 WeMol 主设计结果的独立人源度交叉验证。</p>
         </div>
         <div class="callout warn" style="margin:0">
           <b class="lbl">注意</b>
@@ -920,10 +920,14 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
 
     <section class="section" id="tool-local">
       <div class="section-head">
-        <span class="kicker t">01 · 方案 C</span>
-        <h2>本地 Humanization：可审计的 CDR 移植 + 量化回复突变<span class="en">Production-grade local grafting pipeline</span></h2>
+        <span class="kicker t">01 · 方案 C（辅助验证）</span>
+        <h2>本地 Humanization：仅作离线辅助复核<span class="en">Experimental local grafting pipeline for cross-checks</span></h2>
       </div>
-      <p class="lead">本机部署的 Humanization 流水线是一套面向生产的 CDR grafting + 回复突变设计系统，支持 Fab 与 VHH。它把“回复突变”从经验判断变成<strong>可量化、可分级、可生成变体梯度</strong>的工程流程，并预留了结构验证、ProteinMPNN 可开发性优化、BioPhi 交叉验证，以及实验数据回注。</p>
+      <div class="callout warn">
+        <b class="lbl">定位说明</b>
+        <p>本机 Humanization 流水线<strong>仍在完善中，属于半成品</strong>，仅作为 WeMol 主设计之外的辅助验证手段，不建议用于生产主流程或作为唯一设计依据。下面的能力描述用于了解其判据与检查项，实际项目应优先使用 WeMol。</p>
+      </div>
+      <p class="lead">在需要离线复核或方法学对照时，本地流水线可提供 CDR grafting + 回复突变分级、变体梯度和基础报告，支持 Fab 与 VHH。它的价值在于<strong>逐条展示回复突变的依据</strong>，便于人工核对主平台结果；流程稳定性、接口和结论仍需持续打磨。</p>
 
       <h4>原理与机制</h4>
       <div class="grid g3">
@@ -947,15 +951,15 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
 
       <div class="grid g2">
         <div class="callout tip" style="margin:0">
-          <b class="lbl">优势</b>
-          <p>本地/离线核心可审计；回复突变有量化依据与变体梯度；支持 VHH；报告完整；能与 AF3、ProteinMPNN、BioPhi 和实验数据串联，适合建立内部标准流程。</p>
+          <b class="lbl">辅助价值</b>
+          <p>本地/离线运行，便于保护序列；回复突变有量化依据，可逐条对照 WeMol 的建议；支持 VHH，适合做小范围复核或方法学比较。</p>
         </div>
         <div class="callout warn" style="margin:0">
           <b class="lbl">注意</b>
-          <p>需要维护 Python 环境与依赖；IMGT 编号模式依赖 ANARCI；结构模式需要 AF3/GPU；所有计算结论仍需表达与结合实验验证。人源度评估建议与 BioPhi/Sapiens 交叉验证。</p>
+          <p>仍在迭代，流程、输出格式与结论稳定性可能变化；需要自行维护 Python 环境与依赖；IMGT 编号依赖 ANARCI，结构模式需要 AF3/GPU；所有结论仍需实验验证，不能替代 WeMol 主设计。</p>
         </div>
       </div>
-      <p class="small muted">适用：需要内部可控、可追溯、批量处理，并希望把实验数据用于改进后续设计的团队。</p>
+      <p class="small muted">适用：需要离线复核 WeMol/BioPhi 结果，或做方法学对照的团队；不建议单独用于正式项目的人源化设计交付。</p>
     </section>
 
     <section class="section" id="tool-compare">
@@ -972,16 +976,17 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
             <tr><td>人源度评估</td><td>平台内置指标/报告</td><td>OASis + Sapiens 逐位点</td><td>germline/CVI + 可选 BioPhi 交叉验证</td></tr>
             <tr><td>结构能力</td><td>内置建模与表位/可开发性</td><td>有限，主要序列层</td><td>AF3 + CDR-RMSD/pLDDT/clash</td></tr>
             <tr><td>回复突变</td><td>平台建议 + 评分</td><td>移植建议 + Sapiens 突变</td><td>T1/T2/T3/KEEP_DONOR + 逐条依据</td></tr>
-            <tr><td>可审计性</td><td>闭源</td><td>开源可复现</td><td>本地可审计</td></tr>
+            <tr><td>可审计性</td><td>闭源</td><td>开源可复现</td><td>可本地查看（仍在完善）</td></tr>
             <tr><td>数据合规</td><td>需评估上传/托管</td><td>本地运行，可控</td><td>本地运行，可控</td></tr>
             <tr><td>上手门槛</td><td>低（浏览器）</td><td>中（环境/模型/数据库）</td><td>中高（环境/AF3/MPNN 可选）</td></tr>
-            <tr><td>最适合</td><td>快速出报告、平台协作</td><td>开源人源度评估、批量交叉验证</td><td>内部标准化、流程可追溯、VHH/批量</td></tr>
+            <tr><td>定位</td><td>首选主设计与报告</td><td>独立人源度交叉验证</td><td>离线辅助复核（完善中）</td></tr>
+            <tr><td>最适合</td><td>快速出报告、平台协作</td><td>开源人源度评估、批量交叉验证</td><td>小范围复核、方法学对照</td></tr>
           </tbody>
         </table>
       </div>
       <div class="callout key">
         <b class="lbl">推荐组合</b>
-        <p><strong>本地流水线做主设计</strong>（可审计、变体梯度、结构验证），<strong>BioPhi 做独立人源度交叉验证</strong>（Sapiens/OASis），<strong>WeMol 做平台化复核与报告对照</strong>（尤其需要结构/可开发性一体化视图时）。三者结论不一致时，优先回到序列与结构证据，并用少量实验变体裁决。</p>
+        <p><strong>以 WeMol 作为首选主设计</strong>（平台化、报告完整、结构/可开发性一体化），<strong>BioPhi 做独立人源度交叉验证</strong>（Sapiens/OASis），<strong>本地 Humanization 仅作辅助复核</strong>（仍在完善中，不作为主流程）。三者结论不一致时，优先回到序列与结构证据，并用少量实验变体裁决。</p>
       </div>
     </section>
 
@@ -1047,23 +1052,23 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <label class="check"><input type="checkbox"><span><b>可制造性：</b>高浓度粘度、电荷变异、C 端 Lys/N 端焦谷氨酸、配方缓冲液兼容</span></label>
       </div>
       <p class="check-count" id="checkCount">0 / 8 项已确认</p>
-      <p class="tiny muted">上面每一项都有对应的可执行分析模块；这些模块按决策点串联的方式见下一节「配套分析模块」。</p>
+      <p class="tiny muted">上面每一项都有可选的辅助分析模块可参考，按需选用，详见下一节「辅助分析模块」。</p>
     </section>
 
     <section class="section" id="hum-toolchain">
       <div class="section-head">
-        <span class="kicker t">01 · 配套分析</span>
-        <h2>本机流水线的配套分析模块：每个 QC 指标对应哪些工具<span class="en">Analysis modules mapped to decision points</span></h2>
+        <span class="kicker t">01 · 辅助分析</span>
+        <h2>可选的辅助分析模块：每个 QC 指标可以怎么复核<span class="en">Optional analysis modules for cross-checking</span></h2>
       </div>
-      <p class="lead">上一节讲“看什么指标”，这一节讲“用什么工具看”。本机 Humanization 流水线除主流程外，还带一组围绕人源化决策的分析模块，按同一条决策链串起来：<strong>定框架 → 移植 → 裁决回复突变 → 人源度/免疫原性复核 → 结构验证 → 可开发性闸门 → AI 再设计</strong>。</p>
+      <p class="lead">上一节讲“看什么指标”，这一节说明本机 Humanization 流水线附带的辅助模块能检查什么。这些模块<strong>仍在完善中，按需选用</strong>，只用于对 WeMol 主设计结果做离线复核或补充判断，不构成主设计链路。</p>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>决策点</th><th>配套模块（按功能）</th><th>核心方法</th><th>输出 / 用途</th></tr></thead>
+          <thead><tr><th>决策点</th><th>辅助模块（按功能）</th><th>核心方法</th><th>输出 / 用途</th></tr></thead>
           <tbody>
             <tr><td>选择 germline / 界定 CDR</td><td>人源度评分模块</td><td>ANARCI Kabat + IMGT 编号；对人 V 基因统计 FR/CDR identity，排除 CDR3/FR4 的高变干扰</td><td>germline 候选排序与人源化分类；比全长 identity 更稳健</td></tr>
             <tr><td>回复突变取舍</td><td>稳定性预测模块（ThermoMPNN）</td><td>结构条件 ΔΔG 预测；位点映射到 Kabat/IMGT</td><td>回答“改回供体残基是否稳”，与 T1/T2/T3 分级联合裁决</td></tr>
             <tr><td>回复突变免疫原性</td><td>免疫原性分析模块</td><td>MHC-II 表位预测 + 结构暴露度（相对 SASA）重加权</td><td>ADA / T 细胞表位风险排序，辅助 KEEP_DONOR 判断</td></tr>
-            <tr><td>人源度交叉验证</td><td>BioPhi 封装模块</td><td>Sapiens 概率矩阵 + OASis 9-mer；多种人源化模式</td><td>给主流程的 germline 与回复决策一个独立、数据驱动的复核</td></tr>
+            <tr><td>人源度交叉验证</td><td>BioPhi 封装模块</td><td>Sapiens 概率矩阵 + OASis 9-mer；多种人源化模式</td><td>给 WeMol 的 germline 与回复决策一个独立、数据驱动的复核</td></tr>
             <tr><td>结构验证</td><td>IgFold / Boltz-2 预测模块</td><td>抗体专用 / 通用结构预测，置信度写入 B 因子</td><td>产出变体结构，供框架叠合 CDR-RMSD、接触/埋藏分析使用</td></tr>
             <tr><td>PTM 风险</td><td>PTM 暴露分析模块</td><td>PTM motif + FreeSASA 暴露度 + Kabat/IMGT 位点标签</td><td>从序列上的 motif 进一步判断结构是否暴露，减少假阳性</td></tr>
             <tr><td>电荷 / pI</td><td>pI 与电荷结构分析模块</td><td>PROPKA3 pKa、多参数集、表面电荷斑块</td><td>结构感知 pI、净电荷与电荷 patch，衔接可开发性评估</td></tr>
@@ -1073,10 +1078,10 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         </table>
       </div>
       <div class="callout tip">
-        <b class="lbl">一条典型调用链</b>
-        <p>人源度评分（选 germline）→ CDR 移植 + 回复突变分级 → 稳定性预测与免疫原性交叉裁决 → Sapiens/OASis 交叉验证 → IgFold 或 Boltz-2 出结构 → PTM 暴露 + pI/电荷 + TAP 五项依次过闸 → 必要时 ProteinMPNN 再设计 → 表达与结合验证。</p>
+        <b class="lbl">一条可选的辅助调用链</b>
+        <p>在 WeMol 主设计完成后，可按需复核：人源度评估 → 回复突变逐条对照 → 稳定性预测与免疫原性交叉裁决 → Sapiens/OASis 交叉验证 → IgFold 或 Boltz-2 出结构 → PTM 暴露 + pI/电荷 + TAP 五项 → 必要时 ProteinMPNN 再设计 → 表达与结合验证。该链路仅用于检查，不替代主设计。</p>
       </div>
-      <p class="small muted">这些模块多数可作为命令行分析器在本地运行，依赖 ANARCI、FreeSASA、结构预测模型或机器学习环境。培训中更值得关注的是它们的<strong>输入、判据和在流程中的位置</strong>，命令细节可以后查。所有计算结论都必须回到实验验证。</p>
+      <p class="small muted">这些模块多数可作为命令行分析器在本地运行，依赖 ANARCI、FreeSASA、结构预测模型或机器学习环境；部分功能仍在完善，使用前应先确认版本与适用范围。培训中更值得关注的是它们的<strong>输入、判据和在流程中的位置</strong>，命令细节可以后查。所有计算结论都必须回到实验验证。</p>
       <div class="callout warn">
         <b class="lbl">刻意不进主线的模块</b>
         <p>专利同源 / FTO 分析、USAN 命名报告、高浓度粘度预测与通用溶解度筛查依赖特定数据库、授权或本地环境，且更偏合规与制剂后期，不适合作为人源化培训主线；应放在“延伸检查”按需启用。本页只描述作用与边界，不写入本地数据、样本名或运行路径。</p>
@@ -1566,14 +1571,14 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         <span class="kicker">04 · 工具导航</span>
         <h2>站内与仓库工具：按流程整理<span class="en">Tools that support the antibody workflow</span></h2>
       </div>
-      <p class="lead">工具是否有用，主要看它能不能接进现有流程。下面按任务分组：序列分析 → 编号/分区 → 建库引物 → 结构/设计 → 靶点调研。仓库内工具多为纯前端、离线可用；Python 工具需要按各自 README 配置环境。</p>
+      <p class="lead">工具是否有用，主要看它能不能接进现有流程。下面按任务分组：序列分析 → 编号/分区 → 建库引物。仓库内工具多为纯前端、离线可用；Python 工具需要按各自 README 配置环境。</p>
 
       <h3>重点推荐</h3>
       <div class="grid g2">
         <div class="tool-card" style="border-top:4px solid var(--blue)">
           <div class="top"><span class="badge" style="background:#1d4ed8">PA</span><div><h4>蛋白分析工具集</h4><div class="sub">Protein-Analyse · PWA</div></div></div>
           <p>分子量、等电点（含 FASTA 批量 pI）、Kyte–Doolittle（KD）疏水尺度、A280 消光系数与浓度、摩尔换算、引物 Tm、密码子优化，以及密码子/氨基酸/缓冲液等参考手册。人源化后做 pI、电荷、疏水性与 PTM 初筛的第一站。</p>
-          <div class="links"><a href="https://unplage.github.io/bio-box/tools/protein-analyse/" target="_blank" rel="noopener noreferrer">在线使用 →</a><a href="../protein-analyse/index.html">本地打开</a></div>
+          <div class="links"><a href="https://unplage.github.io/bio-box/tools/protein-analyse/" target="_blank" rel="noopener noreferrer">在线使用 →</a></div>
         </div>
         <div class="tool-card" style="border-top:4px solid var(--teal)">
           <div class="top"><span class="badge" style="background:#0f766e">#</span><div><h4>抗体编号和分区</h4><div class="sub">Numbering &amp; CDR annotation</div></div></div>
@@ -1616,47 +1621,9 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
         </div>
       </div>
 
-      <h3>结构、设计、靶点与数据库</h3>
-      <div class="tool-grid">
-        <div class="tool-card">
-          <div class="top"><span class="badge" style="background:#1d4ed8">RFD</span><div><h4>RFD4-Proteina Pipeline</h4><div class="sub">tools/RFD4-Proteina</div></div></div>
-          <p>CDR 识别、NIM 调用、结构生成、报告生成与湿实验建议；支持复合物/仅有靶点/仅抗体三种模式。</p>
-          <div class="links"><a href="../RFD4-Proteina/README.md">查看说明 →</a></div>
-        </div>
-        <div class="tool-card">
-          <div class="top"><span class="badge" style="background:#15803d">NIM</span><div><h4>NVIDIA Bio Tools</h4><div class="sub">tools/nvidia-bio</div></div></div>
-          <p>ProteinMPNN / Boltz-2 的统一 CLI 与 Python API，支持托管与自托管调用；适合做结构到序列的批量实验。</p>
-          <div class="links"><a href="../nvidia-bio/README.md">查看说明 →</a></div>
-        </div>
-        <div class="tool-card">
-          <div class="top"><span class="badge" style="background:#4338ca">IT</span><div><h4>免疫靶点关系图谱</h4><div class="sub">tools/immune-target-map</div></div></div>
-          <p>检查点/共刺激、细胞因子、趋化因子与药物证据网络；做靶点选择与机制梳理时比较直观。</p>
-          <div class="links"><a href="../immune-target-map/index.html">打开 →</a></div>
-        </div>
-        <div class="tool-card">
-          <div class="top"><span class="badge" style="background:#0369a1">T</span><div><h4>靶点调研报告生成器</h4><div class="sub">tools/target-info</div></div></div>
-          <p>多数据源整合（PubMed、ClinicalTrials、Open Targets、UniProt、ChEMBL 等）+ AI 分析，一键生成调研报告。</p>
-          <div class="links"><a href="../target-info/target.html">打开 →</a></div>
-        </div>
-        <div class="tool-card">
-          <div class="top"><span class="badge" style="background:#b45309">CDR</span><div><h4>CDR 提取 / 搜索</h4><div class="sub">tools/mab-db</div></div></div>
-          <p>从 Excel/CSV 提取 CDR 序列；基于 SQLite/IgBLAST 的 CDR 搜索，适合抗体库与序列资产管理。</p>
-          <div class="links"><a href="../mab-db/README.md">查看说明 →</a></div>
-        </div>
-        <div class="tool-card">
-          <div class="top"><span class="badge" style="background:#0f766e">scFv</span><div><h4>scFv / Fab / VHH 序列提取</h4><div class="sub">tools/seq-analyse</div></div></div>
-          <p>从测序结果中提取 scFv、Fab 或 VHH 序列，适合建库后的克隆序列整理。</p>
-          <div class="links"><a href="../seq-analyse/extract_scfv-Fab-VHH_V4.2.2-261023.py">查看脚本 →</a></div>
-        </div>
-      </div>
-
       <div class="callout key">
-        <b class="lbl">本机流水线的配套模块</b>
-        <p>本机 Humanization 流水线还带一组围绕人源化决策的分析模块（人源度评分、稳定性预测、免疫原性、PTM 暴露、pI/电荷、TAP 可开发性、结构预测、ProteinMPNN 适配器）。这些模块按决策点组织，汇总见 <a href="#hum-toolchain">配套分析模块</a>。</p>
-      </div>
-      <div class="callout">
-        <b class="lbl">离线说明</b>
-        <p>本页与同目录的 PWA 资源可离线使用；仓库内其他工具是否需要服务器/依赖，以其各自 README 为准。相对链接在本地文件系统与 GitHub Pages 下均可工作，但跨目录离线缓存不在本页 Service Worker 范围内。</p>
+        <b class="lbl">可选的本地辅助分析模块</b>
+        <p>本机 Humanization 流水线附带一组分析模块（人源度评分、稳定性预测、免疫原性、PTM 暴露、pI/电荷、TAP 可开发性、结构预测、ProteinMPNN 适配器）。这些模块仍在完善中，仅作为 WeMol 主设计之外的离线复核，汇总见 <a href="#hum-toolchain">辅助分析模块</a>。</p>
       </div>
     </section>
 
@@ -1701,13 +1668,12 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
           <thead><tr><th>你现在要做什么</th><th>先用</th><th>再用</th><th>产出</th></tr></thead>
           <tbody>
             <tr><td>确认序列的编号与 CDR 边界</td><td>IMGT/V-QUEST、IgBLAST、ANARCI</td><td>本页编号图 / 编号工具</td><td>带编号的 VH/VL、CDR 边界</td></tr>
-            <tr><td>选人源 germline 框架</td><td>IgBLAST/IMGT 指派</td><td>本机 Humanization（多策略比较）</td><td>候选 germline + 同源性/CVI</td></tr>
-            <tr><td>做人源化设计</td><td>本机 Humanization（主）</td><td>BioPhi 交叉验证、WeMol 平台复核</td><td>回复突变清单 + 变体梯度</td></tr>
+            <tr><td>选人源 germline 框架</td><td>WeMol（germline 候选与评分）</td><td>IgBLAST/IMGT 指派或本地辅助比较</td><td>候选 germline + 同源性/CVI</td></tr>
+            <tr><td>做人源化设计</td><td>WeMol（首选主设计）</td><td>BioPhi 交叉验证、本地 Humanization 辅助复核</td><td>人源化序列 + 回复突变清单 + 报告</td></tr>
             <tr><td>做亲和力成熟</td><td>结构/热点分析（可选）</td><td>maturation 引物工具 + Golden Gate + 噬菌体淘选</td><td>CDR 库 + 高亲和力克隆</td></tr>
             <tr><td>做结构验证</td><td>ColabFold / AlphaFold Server</td><td>PyMOL/ChimeraX 叠合 + CDR-RMSD</td><td>结构模型 + 几何指标</td></tr>
             <tr><td>做序列设计/稳定化</td><td>ProteinMPNN / LigandMPNN</td><td>ThermoMPNN ΔΔG、AntiFold 排序</td><td>候选序列 + 稳定性排序</td></tr>
             <tr><td>做可开发性初筛</td><td>Protein-Analyse（pI/电荷/疏水）</td><td>PTM 扫描、NetMHCIIpan、SEC/DSF 实验</td><td>风险清单 + 实验优先级</td></tr>
-            <tr><td>做靶点/机制调研</td><td>免疫靶点关系图谱</td><td>靶点调研报告生成器</td><td>机制图 + 证据报告</td></tr>
           </tbody>
         </table>
       </div>
@@ -1746,7 +1712,7 @@ details.gloss .body{padding:11px 14px;font-size:.85rem;color:#40536e;line-height
       <details class="gloss"><summary>pLDDT</summary><div class="body">AlphaFold 类模型的局部置信度（0–100）。低 pLDDT 区域的结构细节不应过度解读；用于筛选而非绝对判定。</div></details>
 
       <h3>亲和力与实验</h3>
-      <details class="gloss"><summary>K<sub>D</sub> / k<sub>on</sub> / k<sub>off</sub></summary><div class="body">K<sub>D</sub> = k<sub>off</sub>/k<sub>on</sub>。亲和力成熟常通过降低 k<sub>off</sub>（延长驻留）实现；SPR/BLI 可分别测得。</div></details>
+      <details class="gloss"><summary><span>K<sub>D</sub> / k<sub>on</sub> / k<sub>off</sub></span></summary><div class="body">K<sub>D</sub> = k<sub>off</sub>/k<sub>on</sub>。亲和力成熟常通过降低 k<sub>off</sub>（延长驻留）实现；SPR/BLI 可分别测得。</div></details>
       <details class="gloss"><summary>SPR / BLI</summary><div class="body">表面等离子共振 / 生物层干涉，实时测量结合与解离，得到 k<sub>on</sub>、k<sub>off</sub>、K<sub>D</sub>。实验设计需注意抗原密度、质量转移与 avidity。</div></details>
       <details class="gloss"><summary>SEC / DSF / AC-SINS</summary><div class="body">SEC 测纯度与聚集；DSF 测热稳定性 Tm；AC-SINS/CSI-BLI 评估自相互作用与聚集倾向；HIC 评估疏水性。</div></details>
       <details class="gloss"><summary>NNK / NNS 简并密码子</summary><div class="body">NNK/NNS 共 32 个密码子，其中 31 个编码 20 种氨基酸、1 个为终止密码子（TAG），需在筛选与测序分析中排除。用于 CDR 随机化或“鼠源/人源二选一”的简并库设计。</div></details>

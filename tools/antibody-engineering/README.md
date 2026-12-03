@@ -22,11 +22,11 @@
 | 模块 | 内容 |
 |:---|:---|
 | **00 抗体基础** | IgG 结构、Fab/Fc/Fv/scFv/VHH；FR/CDR；IMGT 与 Kabat 编号（含 Chothia/AbM/Martin）；编号在工程化与 QC 中的选择；Vernier zone、VH/VL 界面、canonical 残基、VHH hallmark |
-| **01 抗体人源化** | 免疫原性与人源化目标；实验筛选（germline 比对 → 简并碱基 → 建库 → 多轮淘选 → 测序 → 回复突变/保留人源决策）；计算设计（CDR 移植四步）；WeMol、BioPhi、本地 Humanization 三种方案的原理与流程对比；人源度（germline/CVI/OASis/Sapiens）与结构/可开发性 QC 清单 |
-| **配套分析模块** | 本机 Humanization 流水线的配套模块按决策点串联：人源度评分、稳定性预测（ThermoMPNN）、免疫原性、BioPhi 交叉验证、IgFold/Boltz-2 结构预测、PTM 暴露、pI/电荷、TAP 可开发性、ProteinMPNN 适配器；并说明专利/USAN/粘度/溶解度属于延伸检查而非培训主线 |
+| **01 抗体人源化** | 免疫原性与人源化目标；实验筛选（germline 比对 → 简并碱基 → 建库 → 多轮淘选 → 测序 → 回复突变/保留人源决策）；计算设计（CDR 移植四步）；**以 WeMol 为首选主设计**，BioPhi 做独立人源度交叉验证，本地 Humanization 仅作辅助复核（仍在完善中）；人源度（germline/CVI/OASis/Sapiens）与结构/可开发性 QC 清单 |
+| **辅助分析模块** | 本机 Humanization 流水线附带的辅助模块，按需用于复核 WeMol 结果：人源度评分、稳定性预测（ThermoMPNN）、免疫原性、BioPhi 交叉验证、IgFold/Boltz-2 结构预测、PTM 暴露、pI/电荷、TAP 可开发性、ProteinMPNN 适配器；并说明专利/USAN/粘度/溶解度属于延伸检查而非培训主线 |
 | **02 亲和力成熟** | 虚拟亲和力成熟（结构/能量与 AI 方法）；实验筛选（CDR 简并建库、噬菌体多轮淘选、复筛与测序）；Golden Gate 一锅法建库；`tools/maturation/` 三件套引物工具 |
 | **03 AI 序列设计** | ProteinMPNN 的消息传递 + 随机顺序自回归原理；ThermoMPNN 的 ΔΔG 预测；在 CDR 生成、框架稳定化、去 PTM、与 RFdiffusion/AntiFold 联用中的应用与边界 |
-| **04 工具导航** | 蛋白分析、抗体编号与分区、多序列比对、建库引物、结构/设计/靶点工具；外部数据库与平台；按任务选工具的决策表 |
+| **04 工具导航** | 蛋白分析、抗体编号与分区、多序列比对、建库引物；外部编号工具与平台；按任务选工具的决策表 |
 | **附录** | 术语表与参考文献 |
 
 ## 交互与配图
