@@ -6,7 +6,8 @@
  *   PROTEIN_ANALYSE_HTML=<path> 指定被测 index.html
  *
  * 覆盖重点：批量 FASTA 解析（按 > 标题行区分序列）与批量 pI / MW 计算，
- * 并断言批量结果与单条计算路径逐位一致。
+ * 并断言批量结果与单条计算路径逐位一致；简并序列覆盖严格子立方体压缩、
+ * 额外组合拒绝、AA 反向翻译与导出/渲染。
  */
 const fs = require("fs");
 const path = require("path");
@@ -59,11 +60,22 @@ function loadApi() {
         "parseSeq", "countResidues", "molecularWeight", "effectiveCysCount",
         "netCharge", "isoelectricPoint",
         "piCleanLine", "piParseFasta", "piComputeBatch", "calcPiBatch",
-        "calcMolar", "resetMolar", "onMolarModeChange", "fmtMolar"
+        "calcMolar", "resetMolar", "onMolarModeChange", "fmtMolar",
+        "DG_IUPAC_TO_BASES", "dgParseEntries", "dgDedup", "dgValidateEntries",
+        "dgExpandDnaEntries", "dgBestCodons", "dgReverseTranslate", "dgTranslateDna", "dgBinom",
+        "dgIupacFromBases", "dgEnumerateSubcubes", "dgBuildCandidates",
+        "dgPrepareCandidates", "dgRemoveDominated", "dgGreedy",
+        "dgRemoveRedundantCover", "dgExact", "dgSolveSet", "dgExpandPattern",
+        "dgValidateStrict", "dgValidateSolution", "dgCompute", "dgCoverageIds", "dgVarPosText",
+        "dgPatternHtml", "dgRenderTable", "dgRenderTransTable", "dgRenderResults",
+        "dgBuildCsvText", "dgBuildFastaText", "dgBuildCopyText", "DG_MAX_EXTRA",
+        "dgAaConsensusCodon", "dgAaExactCodon", "dgAaGcdDesign", "dgRenderAaGcd",
+        "dgAaGcdBuildFastaText", "dgAaGcdBuildCsvText", "dgAaGcdBuildCopyText",
+        "DG_MAX_AA_DEGEN", "dgExportCsv", "dgExportFasta", "dgCopyResults"
     ];
     const factory = new Function(
         "document", "window", "navigator", "location", "console", "alert",
-        m[1] + "\nreturn {" + names.join(",") + ", get batchLastRun() { return piBatchLastRun; }};"
+        m[1] + "\nreturn {" + names.join(",") + ", get batchLastRun() { return piBatchLastRun; }, get dgLastRun() { return dgLastRun; }};"
     );
     const api = factory(document, globalThis, navigator, location, console, alert);
     api.document = document;
@@ -319,6 +331,430 @@ runTest("molar: 数值格式化覆盖科学计数与大数", () => {
     assertEq(A.fmtMolar(123456), "1.2346e+5", "大数转科学计数");
     assertEq(A.fmtMolar(1.23456), "1.235", "常规保留 4 位有效数字");
     assertEq(A.fmtMolar(0), "0", "零值");
+});
+
+/* ── 简并序列设计 ── */
+runTest("degen: IUPAC 映射与模式展开", () => {
+    assertEq(A.dgIupacFromBases("TG"), "K", "G/T → K");
+    assertEq(A.dgIupacFromBases("CT"), "Y", "C/T → Y");
+    const exp = A.dgExpandPattern("ATGWW");
+    assertEq(exp.length, 4, "2 个 W 展开为 4 条");
+    for (const s of ["ATGAA", "ATGAT", "ATGTA", "ATGTT"]) {
+        assert(exp.includes(s), "展开应含 " + s);
+    }
+});
+
+runTest("degen: 解析、U→T、非法字符与等长校验", () => {
+    assertEq(A.dgParseEntries(">a\nACGU", "dna")[0].seq, "ACGT", "DNA 模式 U→T");
+    const entries = A.dgParseEntries(">a\nACGT\n>a2\nACGT\n>b\nACGA", "dna");
+    const val = A.dgValidateEntries(entries, "dna");
+    assertEq(val.ok, true, "等长序列应通过");
+    assertEq(val.length, 4, "长度");
+    const uniq = A.dgDedup(val.good);
+    assertEq(uniq.length, 2, "去重后条数");
+    assertEq(uniq[0].ids.join(","), "a,a2", "重复序列 ID 合并");
+
+    const badLen = A.dgValidateEntries(A.dgParseEntries(">a\nACGT\n>b\nACG", "dna"), "dna");
+    assertEq(badLen.ok, false, "不等长应失败");
+    assert(badLen.error.includes("不一致"), "应提示长度不一致");
+
+    const badChar = A.dgValidateEntries(A.dgParseEntries(">a\nACGTX\n>b\nACGT", "dna"), "dna");
+    assertEq(badChar.ok, true, "含非法字符的序列仍可处理其余序列");
+    assertEq(badChar.good.length, 1, "有效序列条数");
+    assertEq(badChar.bad.length, 1, "忽略序列条数");
+    assertEq(badChar.bad[0].invalid, "X", "记录非法字符");
+});
+
+runTest("degen: 严格子立方体压缩（6 条 → 2 条，无额外组合）", () => {
+    const raw = ">seq1\nATGAAACCCGGGTTTAA\n>seq2\nATGAAACCCGGGTTTAT\n" +
+        ">seq3\nATGAAACCCGGGTTTTA\n>seq4\nATGAAACCCGGGTTTTT\n" +
+        ">seq5\nATGAAACCCGGGCCCAA\n>seq6\nATGAAACCCGGGCCCAT";
+    const run = A.dgCompute(raw, "dna", 0, null);
+    assertEq(run.unique.length, 6, "唯一序列数");
+    assertEq(run.partition.solution.length, 2, "分区模式数");
+    assertEq(run.cover.solution.length, 2, "覆盖模式数");
+    assertEq(run.partition.solution.reduce((s, c) => s + c.degeneracy, 0), 6, "分区模式简并度之和");
+    A.dgValidateStrict(run.partition.solution, run.seqs, "partition");
+    A.dgValidateStrict(run.cover.solution, run.seqs, "cover");
+    const patterns = run.partition.solution.map(c => c.pattern).sort();
+    assert(patterns.includes("ATGAAACCCGGGTTTWW"), "应含 TTTWW 模式：" + patterns);
+    assert(patterns.includes("ATGAAACCCGGGCCCAW"), "应含 CCCA W 模式：" + patterns);
+});
+
+runTest("degen: 枚举、求解与严格校验拒绝额外组合", () => {
+    const seqs = ["AAAA", "AAAT", "AATA", "AATT"];
+    const info = A.dgEnumerateSubcubes(seqs, 0);
+    const found = info.candidates.find(c => c.pattern === "AAWW");
+    assert(found, "应枚举出 AAWW");
+    assertEq(found.cover.length, 4, "AAWW 覆盖 4 条");
+    assertEq(found.degeneracy, 4, "AAWW 简并度");
+    const sol = A.dgSolveSet(seqs, 0, "partition");
+    assertEq(sol.solution.length, 1, "应压缩为 1 条模式");
+    assertEq(sol.solution[0].pattern, "AAWW", "模式内容");
+
+    let threw = false;
+    try {
+        A.dgValidateStrict([{ pattern: "AANN", cover: [0, 1, 2, 3], degeneracy: 16, varPos: [2, 3] }], seqs, "partition");
+    } catch (e) {
+        threw = true;
+    }
+    assert(threw, "含额外组合的模式应被拒绝");
+});
+
+runTest("degen: 最大可变位点限制候选枚举", () => {
+    const seqs = A.dgParseEntries(">a\nAAAA\n>b\nAAAT\n>c\nAATA\n>d\nATAA\n>e\nTAAA", "dna").map(e => e.seq);
+    const info = A.dgEnumerateSubcubes(seqs, 1);
+    assertEq(info.Kmax, 1, "Kmax 受 maxVar 限制");
+    assert(info.candidates.every(c => c.varPos.length <= 1), "候选可变位点均 ≤ 1");
+});
+
+runTest("degen: 按物种偏好反向翻译", () => {
+    const best = A.dgBestCodons("ecoli");
+    assertEq(best["M"], "ATG", "M");
+    assertEq(best["K"], "AAA", "K");
+    assertEq(best["A"], "GCA", "A");
+    assertEq(best["G"], "GGT", "G");
+    assertEq(best["Q"], "CAG", "Q");
+    assertEq(best["H"], "CAT", "H");
+    assertEq(best["*"], "TAA", "终止密码子");
+});
+
+runTest("degen: 氨基酸 → DNA 反向翻译并严格压缩", () => {
+    const raw = ">pep1\nMKTAYIAKQR\n>pep2\nMKTGYIAKQR\n" +
+        ">pep3\nMKTAYIAKHR\n>pep4\nMKTGYIAKHR";
+    const run = A.dgCompute(raw, "aa", 0, "ecoli");
+    assertEq(run.mode, "aa", "模式");
+    assertEq(run.length, 30, "反向翻译 DNA 长度");
+    assertEq(run.unique.length, 4, "唯一蛋白数");
+    for (const u of run.unique) {
+        assertEq(u.dna.length, 30, "DNA 长度");
+        assertEq(A.dgTranslateDna(u.dna), u.seq, "反向翻译回译一致");
+    }
+    assertEq(run.partition.solution.length, 2, "4 条 AA 应压缩为 2 条");
+    assertEq(run.cover.solution.length, 2, "覆盖模式数");
+    assert(run.partition.solution.every(c => c.degeneracy === 2), "每个模式覆盖 2 条");
+    assert(run.partition.solution.some(c => c.pattern.includes("K")), "Q/H 差异应形成 K");
+    A.dgValidateStrict(run.partition.solution, run.seqs, "partition");
+    A.dgValidateStrict(run.cover.solution, run.seqs, "cover");
+});
+
+runTest("degen: 空输入与不等长输入报错", () => {
+    let threw = false;
+    try { A.dgCompute("   ", "dna", 0, null); } catch (e) {
+        threw = true;
+        assert(e.message.includes("没有有效序列"), "应提示无有效序列");
+    }
+    assert(threw, "空输入应抛错");
+
+    threw = false;
+    try { A.dgCompute(">a\nACGT\n>b\nACG", "dna", 0, null); } catch (e) {
+        threw = true;
+        assert(e.message.includes("长度不一致"), "应提示长度不一致");
+    }
+    assert(threw, "不等长输入应抛错");
+});
+
+runTest("degen: CSV / FASTA / 复制文本导出内容", () => {
+    const run = A.dgCompute(">s1\nAAAA\n>s2\nAAAT\n", "dna", 0, null);
+    const csv = A.dgBuildCsvText(run);
+    assert(csv.startsWith("方案,序号,简并模式"), "CSV 表头");
+    assert(csv.includes("分区,1,AAAW"), "CSV 分区行");
+    assert(csv.includes("覆盖,1,AAAW"), "CSV 覆盖行");
+    const fasta = A.dgBuildFastaText(run);
+    assert(fasta.includes(">partition_1"), "FASTA 分区标题");
+    assert(fasta.includes(">cover_1"), "FASTA 覆盖标题");
+    assert(fasta.includes("AAAW"), "FASTA 模式");
+    const copy = A.dgBuildCopyText(run);
+    assert(copy.includes("简并序列设计结果"), "复制文本标题");
+    assert(copy.includes("分区模式: 1 条"), "复制文本分区计数");
+    assert(copy.includes("覆盖模式: 1 条"), "复制文本覆盖计数");
+});
+
+runTest("degen: UI 渲染分区/覆盖/转译表与统计", () => {
+    const raw = ">pep1\nMKTAYIAKQR\n>pep2\nMKTGYIAKQR\n" +
+        ">pep3\nMKTAYIAKHR\n>pep4\nMKTGYIAKHR";
+    const run = A.dgCompute(raw, "aa", 0, "ecoli");
+    A.dgRenderResults(run);
+    const doc = A.document;
+    const pTable = doc.getElementById("dgPartitionTable").innerHTML;
+    const cTable = doc.getElementById("dgCoverTable").innerHTML;
+    assert(pTable.includes("pep1"), "分区表含序列 ID");
+    assert(pTable.includes("dg-var"), "分区表高亮简并位点");
+    assert(cTable.includes("重复覆盖"), "覆盖表含重复覆盖列");
+    const trans = doc.getElementById("dgTransTable").innerHTML;
+    const u = run.unique.find(x => x.seq === "MKTAYIAKQR");
+    assert(trans.includes(u.dna), "转译表含反向翻译 DNA");
+    assert(doc.getElementById("dgStats").innerHTML.includes("2</b><span>分区模式数"), "统计含分区模式数");
+    assert(doc.getElementById("dgSummary").innerHTML.includes("严格模式"), "汇总含严格模式说明");
+    assert(doc.getElementById("dgSummary").innerHTML.includes("实际可变位点上限：<b>2</b>"), "汇总含实际可变位点上限");
+    assertEq(A.dgLastRun, run, "保存最近一次结果");
+});
+
+runTest("degen: 宽松模式允许每条模式额外 1 条组合", () => {
+    const raw = ">s1\nAAGC\n>s2\nAATC\n>s3\nAATT";
+    const strict = A.dgCompute(raw, "dna", 0, null, 0);
+    assertEq(strict.partition.solution.length, 2, "严格分区应为 2 条");
+    assertEq(strict.cover.solution.length, 2, "严格覆盖应为 2 条");
+    assert(!strict.partition.solution.some(c => c.pattern === "AAKY"), "严格模式不应产生 AAKY");
+
+    const loose = A.dgCompute(raw, "dna", 0, null, 1);
+    assertEq(loose.unique.length, 3, "唯一序列数");
+    assertEq(loose.maxExtra, 1, "宽松度");
+    assertEq(loose.partition.solution.length, 1, "宽松分区应为 1 条");
+    assertEq(loose.cover.solution.length, 1, "宽松覆盖应为 1 条");
+    assertEq(loose.partition.solution[0].pattern, "AAKY", "宽松模式");
+    assertEq(loose.partition.solution[0].extra, 1, "额外组合数");
+    A.dgValidateSolution(loose.partition.solution, loose.seqs, "partition", 1);
+    A.dgValidateSolution(loose.cover.solution, loose.seqs, "cover", 1);
+
+    let threw = false;
+    try { A.dgValidateSolution(loose.partition.solution, loose.seqs, "partition", 0); } catch (e) {
+        threw = true;
+    }
+    assert(threw, "宽松结果不应通过严格校验");
+});
+
+runTest("degen: IUPAC 输入展开后宽松合并", () => {
+    const raw = ">a\nAAKC\n>b\nAATY";
+    const loose = A.dgCompute(raw, "dna", 0, null, 1);
+    assertEq(loose.hasIupac, true, "识别 IUPAC 输入");
+    assertEq(loose.entries.length, 2, "输入模式数");
+    assertEq(loose.unique.length, 3, "展开后唯一序列数");
+    const bySeq = new Map(loose.unique.map(u => [u.seq, u.ids]));
+    assertEq(bySeq.get("AAGC").join(","), "a", "AAGC 来源");
+    assertEq(bySeq.get("AATC").join(","), "a,b", "AATC 来源");
+    assertEq(bySeq.get("AATT").join(","), "b", "AATT 来源");
+    assertEq(loose.partition.solution.length, 1, "宽松分区 1 条");
+    assertEq(loose.partition.solution[0].pattern, "AAKY", "合并模式");
+    assertEq(A.dgCoverageIds(loose.partition.solution[0], loose.unique).join(","), "a,b", "覆盖 ID");
+
+    const strict = A.dgCompute(raw, "dna", 0, null, 0);
+    assertEq(strict.unique.length, 3, "严格模式同样展开");
+    assertEq(strict.partition.solution.length, 2, "严格分区 2 条");
+    assert(!strict.partition.solution.some(c => c.pattern === "AAKY"), "严格模式不合并 AAKY");
+});
+
+runTest("degen: 宽松度上限、导出与总额外", () => {
+    let threw = false;
+    try {
+        A.dgCompute(">a\nAAGC\n>b\nAATC\n>c\nAATT", "dna", 0, null, A.DG_MAX_EXTRA + 1);
+    } catch (e) {
+        threw = true;
+        assert(e.message.includes("宽松度超过上限"), "应提示宽松度上限");
+    }
+    assert(threw, "超过上限应抛错");
+
+    const run = A.dgCompute(">a\nAAGC\n>b\nAATC\n>c\nAATT", "dna", 0, null, 1);
+    const csv = A.dgBuildCsvText(run);
+    assert(csv.includes("AAKY,3,3,4,"), "CSV 含宽松模式行");
+    assert(csv.includes("a;b;c,1"), "CSV 含额外组合 1");
+    const fasta = A.dgBuildFastaText(run);
+    assert(fasta.includes("extra=1"), "FASTA 含额外数");
+    const copy = A.dgBuildCopyText(run);
+    assert(copy.includes("每条模式最多 1 条额外组合"), "复制文本含宽松度");
+    assert(copy.includes("总额外 1"), "复制文本含总额外");
+});
+
+runTest("degen: UI 渲染宽松模式与额外数", () => {
+    const run = A.dgCompute(">a\nAAGC\n>b\nAATC\n>c\nAATT", "dna", 0, null, 1);
+    A.dgRenderResults(run);
+    const doc = A.document;
+    assert(doc.getElementById("dgSummary").innerHTML.includes("宽松模式"), "汇总含宽松模式");
+    assert(doc.getElementById("dgSummary").innerHTML.includes("总额外 <b>1</b>"), "汇总含总额外");
+    const table = doc.getElementById("dgPartitionTable").innerHTML;
+    assert(table.includes(A.dgPatternHtml("AAKY")), "表格含宽松模式");
+    assert(table.includes("dg-var"), "表格高亮简并位点");
+    assertEq(A.dgLastRun, run, "保存最近一次结果");
+});
+
+/* ── 简并序列：密码子公约数模式（氨基酸策略 GCD） ── */
+runTest("degen: GCD 模式 - 单一氨基酸位点", () => {
+    const info = A.dgAaConsensusCodon(["A"]);
+    assertEq(info.pattern, "GCN", "Ala -> GCN");
+    assertEq(info.degeneracy, 4, "简并度 4");
+    const info2 = A.dgAaConsensusCodon(["G"]);
+    assertEq(info2.pattern, "GGN", "Gly -> GGN");
+    assertEq(info2.degeneracy, 4, "简并度 4");
+    const info3 = A.dgAaConsensusCodon(["M"]);
+    assertEq(info3.pattern, "ATG", "Met -> ATG");
+    assertEq(info3.degeneracy, 1, "简并度 1");
+    const info4 = A.dgAaConsensusCodon(["*"]);
+    assertEq(info4.pattern, "TRR", "Stop -> TRR");
+    assertEq(info4.degeneracy, 4, "简并度 4");
+});
+
+runTest("degen: GCD 模式 - 多氨基酸位点", () => {
+    const info = A.dgAaConsensusCodon(["A", "G"]);
+    assertEq(info.pattern, "GSN", "Ala+Gly -> GSN");
+    assertEq(info.degeneracy, 8, "简并度 8");
+    const info2 = A.dgAaConsensusCodon(["I", "L"]);
+    assertEq(info2.pattern, "HTN", "Ile+Leu -> HTN");
+    assertEq(info2.degeneracy, 12, "简并度 12");
+    // 额外氨基酸/密码子检查
+    const exp = A.dgExpandPattern(info2.pattern);
+    const aaProduced = new Set(exp.map(c => A.dgTranslateDna(c)));
+    const extraAa = Array.from(aaProduced).filter(a => !["I", "L"].includes(a));
+    assert(extraAa.includes("F"), "Ile+Leu 会产生 Phe 作为额外氨基酸");
+});
+
+runTest("degen: GCD 模式 - 精确密码子（无额外氨基酸）", () => {
+    const ag = A.dgAaExactCodon(["A", "G"]);
+    assertEq(ag.pattern, "GSN", "Ala+Gly -> GSN");
+    assertEq(ag.degeneracy, 8, "简并度 8");
+    assertEq(ag.aas.join(""), "AG", "展开后只有 A/G");
+
+    const qh = A.dgAaExactCodon(["Q", "H"]);
+    assertEq(qh.pattern, "CAN", "Gln+His -> CAN");
+    assertEq(qh.aas.join(""), "HQ", "展开后只有 H/Q");
+
+    const r = A.dgAaExactCodon(["R"]);
+    assertEq(r.pattern, "CGN", "Arg -> CGN");
+    assertEq(r.aas.join(""), "R", "展开后只有 R");
+
+    const l = A.dgAaExactCodon(["L"]);
+    assertEq(l.pattern, "CTN", "Leu -> CTN");
+    assertEq(l.aas.join(""), "L", "展开后只有 L");
+
+    const i = A.dgAaExactCodon(["I"]);
+    assertEq(i.pattern, "ATH", "Ile -> ATH（DNA 记法）");
+    assertEq(i.aas.join(""), "I", "展开后只有 I");
+
+    const s = A.dgAaExactCodon(["S"]);
+    assertEq(s.pattern, "TCN", "Ser -> TCN（DNA 记法）");
+    assertEq(s.aas.join(""), "S", "展开后只有 S");
+
+    const il = A.dgAaExactCodon(["I", "L"]);
+    assertEq(il.pattern, "MTH", "Ile+Leu -> MTH（无额外氨基酸）");
+    assertEq(il.degeneracy, 6, "简并度 6");
+    assertEq(il.aas.join(""), "IL", "展开后只有 I/L");
+
+    assertEq(A.dgAaExactCodon(["G", "T"]), null, "Gly+Thr 无精确密码子");
+});
+
+runTest("degen: GCD 模式 - 精确模式不含额外氨基酸", () => {
+    const raw = ">s1\nMKTAYIAKQR\n>s2\nMKTGYIAKQR\n>s3\nMKTAYIAKHR\n>s4\nMKTGYIAKHR";
+    const run = A.dgAaGcdDesign(raw);
+    for (const c of run.partition.solution.concat(run.cover.solution)) {
+        const covered = new Set(c.cover.map(i => run.unique[i].seq));
+        const proteins = new Set(A.dgExpandPattern(c.dnaPattern).map(x => A.dgTranslateDna(x)));
+        for (const p of proteins) {
+            assert(covered.has(p), "模式展开了输入中不存在的蛋白 " + p);
+        }
+        assertEq(proteins.size, c.degeneracy, "DNA 简并度等于 AA 组合数");
+    }
+});
+
+runTest("degen: GCD 模式 - 完整设计与输出", () => {
+    const raw = ">s1\nMKTAYIAKQR\n>s2\nMKTGYIAKQR\n>s3\nMKTAYIAKHR\n>s4\nMKTGYIAKHR";
+    const run = A.dgAaGcdDesign(raw);
+    assertEq(run.strategy, "gcd", "策略标识");
+    assertEq(run.unique.length, 4, "4 条唯一蛋白");
+    assertEq(run.length, 10, "蛋白长度");
+    assertEq(run.dnaLength, 30, "DNA 长度");
+    assert(run.degeneracy > 1, "有简并度");
+    assertEq(run.positions.length, 10, "10 个位点");
+    // 检查第 4 位 (A/G) -> GSN
+    const pos4 = run.positions[3];
+    assertEq(pos4.pattern, "GSN", "第 4 位 A/G -> GSN");
+    // 第 9 位 (Q/H) -> CAN
+    const pos9 = run.positions[8];
+    assertEq(pos9.pattern, "CAN", "第 9 位 Q/H -> CAN");
+    // 第 10 位 (R) -> 冗余参考 MGN（含额外 S），精确应为 CGN
+    const pos10 = run.positions[9];
+    assertEq(pos10.pattern, "MGN", "第 10 位 R -> 冗余参考 MGN");
+    assert(pos10.extraAa.includes("S"), "第 10 位冗余参考额外氨基酸含 S");
+    assert(pos10.extraCodons >= 2, "额外密码子非负");
+    assertEq(pos10.exactPattern, "CGN", "第 10 位精确密码子 CGN");
+    assertEq(pos10.exactAvailable, true, "第 10 位可精确编码");
+    assertEq(run.consensus.positions[3].exactPattern, "GSN", "第 4 位精确密码子 GSN");
+    assertEq(run.consensus.positions[8].exactPattern, "CAN", "第 9 位精确密码子 CAN");
+    // 这组 4 条正好是一个子立方体（第 4、9 位可变），应得到 1 条模式且无额外 AA
+    assertEq(run.partition.solution.length, 1, "分区 1 条模式");
+    assertEq(run.cover.solution.length, 1, "覆盖 1 条模式");
+    const pat = run.partition.solution[0];
+    assertEq(pat.extra, 0, "严格模式无额外 AA 组合");
+    assertEq(pat.degeneracy, 4, "AA 组合数 4");
+    assert(pat.aaPattern.includes("[AG]"), "AA 模式含 [AG]");
+    assert(pat.dnaPattern.includes("GSN"), "简并 DNA 含 GSN");
+    assert(pat.dnaPattern.includes("CAN"), "简并 DNA 含 CAN");
+    assertEq(pat.cover.length, 4, "覆盖 4 条唯一蛋白");
+    // 导出 CSV/FASTA/复制
+    const csv = A.dgAaGcdBuildCsvText(run);
+    assert(csv.includes("GSN"), "CSV 含 GSN");
+    assert(csv.includes("CAN"), "CSV 含 CAN");
+    assert(csv.includes("精确密码子"), "CSV 含精确密码子列");
+    assert(csv.includes("AA模式"), "CSV 含方案表头");
+    const fasta = A.dgAaGcdBuildFastaText(run);
+    assert(fasta.startsWith(">partition_1"), "FASTA 以分区模式开头");
+    assert(!fasta.includes(">degenerate_codon"), "FASTA 不再含单条合并参考");
+    assert(fasta.includes(">cover_1"), "FASTA 含覆盖模式");
+    const copy = A.dgAaGcdBuildCopyText(run);
+    assert(copy.includes("密码子公约数简并"), "复制文本含标题");
+    assert(copy.includes("【逐位点参考】"), "复制文本含逐位点参考");
+    assert(copy.includes("精确密码子"), "复制文本含精确密码子");
+    assert(copy.includes("分区模式: 1 条"), "复制文本含分区数");
+});
+
+runTest("degen: GCD 模式 - 交集为空则拆成多条模式", () => {
+    const raw = ">a\nAAG\n>b\nAAT\n>c\nGGC";
+    const run = A.dgAaGcdDesign(raw, 0, 0);
+    assertEq(run.unique.length, 3, "3 条唯一蛋白");
+    assertEq(run.partition.solution.length, 3, "无精确交集时严格分区拆成 3 条");
+    assertEq(run.cover.solution.length, 3, "无精确交集时严格覆盖拆成 3 条");
+    const covered = new Set();
+    for (const c of run.partition.solution) {
+        assertEq(c.extra, 0, "严格模式额外 AA 为 0");
+        assertEq(c.degeneracy, 1, "单蛋白模式 AA 组合数为 1");
+        assertEq(c.dnaPattern.length, 9, "DNA 模式长度 9");
+        for (const i of c.cover) covered.add(i);
+    }
+    assertEq(covered.size, 3, "覆盖全部 3 条蛋白");
+});
+
+runTest("degen: GCD 模式 - 宽松度合并子立方体", () => {
+    const raw = ">a\nAA\n>b\nAG\n>c\nGA";
+    const strict = A.dgAaGcdDesign(raw, 0, 0);
+    assertEq(strict.partition.solution.length, 2, "严格分区 2 条");
+    const loose = A.dgAaGcdDesign(raw, 0, 1);
+    assertEq(loose.partition.solution.length, 1, "宽松分区 1 条");
+    assertEq(loose.cover.solution.length, 1, "宽松覆盖 1 条");
+    const pat = loose.partition.solution[0];
+    assertEq(pat.degeneracy, 4, "AA 组合数 4");
+    assertEq(pat.extra, 1, "额外 AA 组合 1");
+    assertEq(pat.cover.length, 3, "覆盖 3 条");
+    assert(pat.aaPattern.includes("[AG]"), "AA 模式含 [AG]");
+    assertEq(pat.dnaPattern, "GSNGSN", "两个 [AG] 位点都用精确 GSN");
+});
+
+runTest("degen: GCD 模式 - UI 渲染", () => {
+    const raw = ">s1\nMKTAYIAKQR\n>s2\nMKTGYIAKQR\n>s3\nMKTAYIAKHR\n>s4\nMKTGYIAKHR";
+    const run = A.dgAaGcdDesign(raw);
+    A.dgRenderAaGcd(run);
+    const doc = A.document;
+    assert(doc.getElementById("dgAaGcdCard").style.display === "block", "参考卡片显示");
+    const table = doc.getElementById("dgAaGcdTable").innerHTML;
+    assert(table.includes(A.dgPatternHtml("GSN")), "逐位点表含精确 GSN");
+    assert(table.includes(A.dgPatternHtml("CAN")), "逐位点表含精确 CAN");
+    assert(table.includes(A.dgPatternHtml("CGN")), "逐位点表含精确 CGN");
+    assert(table.includes(A.dgPatternHtml("MGN")), "逐位点表含冗余参考 MGN");
+    assert(doc.getElementById("dgAaGcdStats").style.display === "grid", "参考统计显示");
+    assert(doc.getElementById("dgAaGcdSummary").innerHTML.includes("精确"), "参考汇总含精确说明");
+    assert(doc.getElementById("dgAaGcdSummary").innerHTML.includes("拆分"), "参考汇总含拆分说明");
+    assert(doc.getElementById("dgResultCard").style.display === "block", "分区/覆盖卡片显示");
+    assert(doc.getElementById("dgStats").style.display === "grid", "方案统计显示");
+    const part = doc.getElementById("dgPartitionTable").innerHTML;
+    assert(part.includes("[AG]"), "分区表含 AA 模式");
+    assert(part.includes(A.dgPatternHtml("GSN")), "分区表含简并 DNA");
+    assertEq(A.dgLastRun, run, "保存最近结果");
+});
+
+runTest("degen: GCD 模式 - 导出分发", () => {
+    const run = A.dgAaGcdDesign(">a\nA\n>b\nG");
+    A.dgRenderAaGcd(run); // 设置 dgLastRun
+    // We cannot easily test blob creation in Node, but we can ensure no throw
+    try { A.dgExportCsv(); } catch (e) { assert(false, "CSV 导出不应抛错: " + e); }
+    try { A.dgExportFasta(); } catch (e) { assert(false, "FASTA 导出不应抛错: " + e); }
+    try { A.dgCopyResults(); } catch (e) { assert(false, "复制不应抛错: " + e); }
 });
 
 console.log("");

@@ -1,6 +1,6 @@
 "use strict";
 const CACHE_PREFIX = "protein-analyse-";
-const CACHE = CACHE_PREFIX + "v7";
+const CACHE = CACHE_PREFIX + "v13";
 const ASSETS = [
   "./",
   "./index.html",

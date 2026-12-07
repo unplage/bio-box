@@ -246,6 +246,10 @@
     .codon-cell.stop .tri, .codon-cell.stop .aa, .codon-cell.stop .aa .one { color: #991b1b; }
     .codon-cell.start { outline: 2px solid #f59e0b; outline-offset: -3px; }
     .codon-legend { display:flex; gap:.5rem .8rem; flex-wrap:wrap; margin-top:.7rem; font-size: .72rem; color: var(--text-2); }
+    /* ── 简并序列设计 ── */
+    .dg-pattern { font-family: "SF Mono", Consolas, monospace; letter-spacing: .02em; white-space: nowrap; }
+    .dg-pattern .dg-var { color: #b45309; font-weight: 700; }
+    .dg-idlist { max-width: 380px; overflow-wrap: anywhere; font-size: .8rem; color: var(--text-2); }
     .legend-swatch { width: 16px; height: 16px; border-radius: 4px; display:inline-block; margin-right:.5rem; vertical-align: middle; border: 1px solid rgba(0,0,0,.1); }
     .ref-subtabs { display:flex; flex-wrap:nowrap; gap:.35rem; margin-bottom:.9rem; overflow-x:auto; padding-bottom:.15rem; }
     .ref-subtab {
@@ -295,6 +299,7 @@
         <button class="tab" data-tab="tm" role="tab">🧮 Tm 计算</button>
         <button class="tab" data-tab="kd" role="tab">🌡️ KD 疏水性</button>
         <button class="tab" data-tab="visc" role="tab">💧 抗体粘度</button>
+        <button class="tab" data-tab="degen" role="tab">🧬 简并序列</button>
     </div>
 
     <div id="errorArea" class="error"></div>
@@ -813,6 +818,131 @@
                 <b>局限</b>：Sharma 模型在 180 mg/mL 条件下训练，对部分抗体偏差较大（如曲妥珠单抗实测约 8.6 cP，本模型约 16.6 cP）；
                 未考虑结构、盐浓度、辅料与聚集。DeepViscosity（Kalejaye/Lai 2025）使用 102 个 ANN 集成 + DeepSP CNN 特征，
                 需 ANARCI/IMGT 比对与外部模型权重，<b>无法在离线单文件工具中复现</b>，本面板不冒充其结果。
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ 面板 10：简并序列设计 ═══ -->
+    <div class="panel" id="panel-degen">
+        <div class="card">
+            <h2><span class="ico">🧬</span>简并序列设计（严格 / 宽松 / 密码子公约数）</h2>
+            <div class="hint" style="margin-top:0">
+                输入多条<b>等长</b>序列，工具会把相似序列合并成最少的 IUPAC 简并模式。
+                DNA 输入支持 IUPAC 简并码（会先展开成具体序列）。<br>
+                <b>宽松度 = 0</b> 为严格模式：每条模式展开后只包含输入中已有的序列；
+                <b>宽松度 &gt; 0</b> 时允许每条模式多出有限条输入中不存在的组合。
+                分区方案每个序列只出现一次，覆盖方案允许同一序列被多条模式覆盖。<br>
+                氨基酸“密码子公约数”模式同样支持分区/覆盖与宽松度：每个可变位点只用<b>精确编码该位点氨基酸集合</b>的
+                IUPAC 密码子（不引入额外氨基酸）；若不存在这样的密码子，就把这些氨基酸拆到不同模式，
+                主结果只输出多条无冗余简并 DNA（逐位点另附冗余并集参考）。
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label>输入类型</label>
+                    <select id="dgMode" onchange="dgOnModeChange()">
+                        <option value="dna" selected>核酸（DNA）</option>
+                        <option value="aa">氨基酸（密码子简并设计）</option>
+                    </select>
+                    <div class="unit">核酸可含 IUPAC 简并码；氨基酸按所选策略生成简并密码子</div>
+                </div>
+                <div class="field" id="dgStrategyWrap" style="display:none">
+                    <label>氨基酸策略</label>
+                    <select id="dgStrategy" onchange="dgOnModeChange()">
+                        <option value="gcd" selected>密码子公约数简并（无物种偏好）</option>
+                        <option value="bias">物种偏好反向翻译（原方法）</option>
+                    </select>
+                    <div class="unit">公约数模式为每个位点寻找精确无冗余的 IUPAC 密码子，并结合宽松度做分区/覆盖</div>
+                </div>
+                <div class="field" id="dgSpeciesWrap" style="display:none">
+                    <label>反向翻译密码子偏好</label>
+                    <select id="dgSpecies">
+                        <option value="ecoli" selected>大肠杆菌 E. coli（8087 CDS）</option>
+                        <option value="human">人 Homo sapiens（93487 CDS）</option>
+                        <option value="mouse">小鼠 Mus musculus（53036 CDS）</option>
+                        <option value="yeast">酿酒酵母 S. cerevisiae（14411 CDS）</option>
+                        <option value="bsub">枯草芽孢杆菌 B. subtilis（2529 CDS）</option>
+                        <option value="cho">中国仓鼠 CHO / C. griseus（331 CDS）</option>
+                        <option value="ppast">毕赤酵母 P. pastoris（137 CDS）</option>
+                    </select>
+                    <div class="unit">同一蛋白在不同物种下可能得到不同的 DNA 简并模式</div>
+                </div>
+                <div class="field" id="dgMaxVarWrap">
+                    <label>最大可变位点（0 = 自动）</label>
+                    <input type="number" id="dgMaxVar" value="0" min="0" max="20">
+                    <div class="unit">自动 = floor(log2(唯一序列数 + 宽松度))；输入值更大时按该上限处理</div>
+                </div>
+                <div class="field" id="dgMaxExtraWrap">
+                    <label>宽松度（每条模式最多额外组合）</label>
+                    <input type="number" id="dgMaxExtra" value="0" min="0" max="20">
+                    <div class="unit">0 = 严格；1 = 每条模式最多多出 1 条输入中不存在的组合</div>
+                </div>
+            </div>
+            <div class="field" style="margin-top:.8rem">
+                <label>多序列输入（FASTA 或每行一条，要求等长）</label>
+                <textarea id="dgInput" spellcheck="false" rows="9" placeholder=">seq1&#10;ATGAAACCCGGGTTTAA&#10;>seq2&#10;ATGAAACCCGGGTTTAT&#10;>seq3&#10;ATGAAACCCGGGTTTTA&#10;>seq4&#10;ATGAAACCCGGGTTTTT"></textarea>
+                <div class="unit">相同序列会自动去重；含非标准字符或长度不一致时会提示。当前上限：200 条 / 300 nt（AA 模式 100 aa）。</div>
+            </div>
+            <div class="row">
+                <button class="btn" id="dgRunBtn" onclick="runDegenDesign()">⚡ 开始简并</button>
+                <button class="btn btn-ghost btn-sm" onclick="loadDegenExample()">✨ 加载示例</button>
+                <button class="btn btn-ghost btn-sm" onclick="dgExportCsv()">📥 导出 CSV</button>
+                <button class="btn btn-ghost btn-sm" onclick="dgExportFasta()">📥 导出 FASTA</button>
+                <button class="btn btn-ghost btn-sm" onclick="dgCopyResults()">复制结果</button>
+                <button class="btn btn-ghost btn-sm" onclick="clearDegenResults()">清空结果</button>
+            </div>
+            <div id="dgError" class="error" style="margin-top:.6rem"></div>
+            <div class="stats" id="dgStats" style="display:none"></div>
+            <div class="hint" id="dgSummary" style="display:none;margin-top:.7rem"></div>
+        </div>
+
+        <div class="card" id="dgResultCard" style="display:none">
+            <h2><span class="ico">📋</span>简并结果</h2>
+            <div class="section">
+                <h2 style="font-size:.95rem"><span class="ico">🧩</span>分区方案（每个输入序列只出现一次）</h2>
+                <div class="ref-table-wrap"><table id="dgPartitionTable" class="ref-table"></table></div>
+            </div>
+            <div class="section" style="margin-top:1.2rem">
+                <h2 style="font-size:.95rem"><span class="ico">🧩</span>覆盖方案（允许同一序列被多条模式覆盖）</h2>
+                <div class="ref-table-wrap"><table id="dgCoverTable" class="ref-table"></table></div>
+            </div>
+            <div id="dgTransWrap" style="display:none;margin-top:1.2rem">
+                <h2 style="font-size:.95rem"><span class="ico">🔁</span>氨基酸模式：反向翻译的 DNA</h2>
+                <div class="ref-table-wrap"><table id="dgTransTable" class="ref-table"></table></div>
+            </div>
+        </div>
+
+        <div class="card" id="dgAaGcdCard" style="display:none">
+            <h2><span class="ico">🔑</span>逐位点密码子集合（精确 / 冗余参考）</h2>
+            <div class="stats" id="dgAaGcdStats" style="display:none"></div>
+            <div class="hint" id="dgAaGcdSummary" style="margin-top:.7rem"></div>
+            <div class="section" style="margin-top:1rem">
+                <h2 style="font-size:.95rem"><span class="ico">📋</span>逐位点密码子</h2>
+                <div class="ref-table-wrap"><table id="dgAaGcdTable" class="ref-table"></table></div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2><span class="ico">📐</span>算法说明</h2>
+            <div class="formula">
+                <b>严格无额外组合（宽松度 = 0）</b>：把序列集合划分成若干“子立方体”——每个位点允许一个碱基集合，
+                整组序列必须等于这些集合的完整笛卡尔积。这样每条 IUPAC 模式展开后只包含输入中已有的序列。<br>
+                <b>宽松模式（宽松度 = E &gt; 0）</b>：允许每条模式展开后多出最多 <code>E</code> 条输入中不存在的组合；
+                结果表会列出每条模式的实际额外数。IUPAC 输入会先展开为具体序列，再按展开后的集合计算额外组合。<br>
+                <b>可变位点数上限</b>：若一个子立方体有 <code>k</code> 个可变位点，至少包含 <code>2^k</code> 条序列；
+                模式最多覆盖 <code>N</code> 条输入并带 <code>E</code> 条额外，因此 <code>k ≤ floor(log2(N+E))</code>。<br>
+                <b>最少模式</b>：把候选模式看成集合覆盖问题，分别求“分区”（每个序列恰好一次）和“覆盖”（允许重叠）；
+                先贪心得到上界，再用分支限界搜索最优；同等模式数下优先额外组合更少的方案。超过步数/时间上限时保留当前上界并标注“启发式”。<br>
+                <b>氨基酸策略：密码子公约数（默认）</b>：不使用物种密码子偏好。对每个可变位点，收集该组出现的氨基酸集合，
+                在全部 IUPAC 密码子中寻找一个<b>精确</b>编码该集合者（展开后的氨基酸集合与输入完全相同，无额外氨基酸）；
+                同等精确下取简并度最大者（如 Ala → <code>GCN</code>、Arg → <code>CGN</code>、Ile+Leu → <code>MTH</code>）。<br>
+                <b>氨基酸模式的分区/覆盖</b>：与 DNA 模式一样，把相似蛋白分组成子立方体——组内固定位点氨基酸相同，
+                可变位点的氨基酸集合构成组合空间；按 <code>AA 组合数 − 覆盖数</code> 计算额外 AA 组合，
+                再用“宽松度”限制每条模式允许的额外组合，分别求分区与覆盖方案。每个模式把该组各位点的氨基酸集合
+                转成精确简并密码子，得到一条简并 DNA；若某位点不存在精确密码子，该组会被拆开，可能每条蛋白单独成模式。
+                结果表同时给出 AA 模式、简并 DNA、覆盖 ID、AA 组合数、DNA 简并度与实际编码蛋白数；
+                主结果只输出多条无冗余模式，逐位点另附“精确密码子 + 冗余并集参考”表（不再输出单条全长合并 DNA）。<br>
+                <b>氨基酸策略：物种偏好反向翻译（可切换）</b>：先按所选物种最常用同义密码子把每条蛋白反向翻译成具体 DNA，
+                再做上面的严格/宽松压缩；换物种或换密码子可能得到不同的 DNA 模式。
             </div>
         </div>
     </div>
@@ -3771,6 +3901,1342 @@ function clearTmResults() {
 document.getElementById("tmSource").addEventListener("change", function () {
     document.getElementById("tmManualWrap").style.display = this.value === "manual" ? "block" : "none";
 });
+
+/* ═══════════════════════════════════════════════════════════
+   10. 简并序列设计（严格无额外组合）
+   ═══════════════════════════════════════════════════════════ */
+
+const DG_MAX_SEQS = 200;
+const DG_MAX_LEN = 300;
+const DG_MAX_COMBOS = 300000;
+const DG_MAX_WORK = 120000000;
+const DG_MAX_EXTRA = 20;
+const DG_MAX_EXPAND = 4096;
+const DG_MAX_AA_DEGEN = 10000000;
+
+const DG_IUPAC_TO_BASES = {
+    A: "A", C: "C", G: "G", T: "T",
+    R: "AG", Y: "CT", S: "CG", W: "AT", K: "GT", M: "AC",
+    B: "CGT", D: "AGT", H: "ACT", V: "ACG", N: "ACGT"
+};
+const DG_BASES_TO_IUPAC = (() => {
+    const m = {};
+    for (const [code, bases] of Object.entries(DG_IUPAC_TO_BASES)) {
+        m[bases.split("").sort().join("")] = code;
+    }
+    return m;
+})();
+
+let dgLastRun = null;
+
+function dgEsc(value) {
+    return String(value == null ? "" : value)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function dgCsvCell(value) {
+    const s = String(value == null ? "" : value);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function dgParseEntries(text, mode) {
+    const lines = String(text || "").split(/\r?\n/);
+    const hasHeader = lines.some(l => l.trim().startsWith(">"));
+    const entries = [];
+    const startEntry = (id) => ({ id: id || ("seq" + (entries.length + 1)), raw: "", invalid: "" });
+    let cur = null;
+    if (hasHeader) {
+        for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line || line.startsWith(";") || line.startsWith("#")) continue;
+            if (line.startsWith(">")) {
+                if (cur) entries.push(cur);
+                cur = startEntry(line.slice(1).trim());
+            } else {
+                if (!cur) cur = startEntry("seq1");
+                cur.raw += line;
+            }
+        }
+        if (cur) entries.push(cur);
+    } else {
+        let n = 0;
+        for (const rawLine of lines) {
+            const line = rawLine.trim();
+            if (!line || line.startsWith(";") || line.startsWith("#")) continue;
+            n++;
+            const e = startEntry("seq" + n);
+            e.raw = line;
+            entries.push(e);
+        }
+    }
+    const allowed = mode === "aa" ? "ACDEFGHIKLMNPQRSTVWY*" : "ACGTURYSWKMBDHVN";
+    for (const e of entries) {
+        const up = e.raw.toUpperCase().replace(/\s+/g, "");
+        let seq = "";
+        const invalid = new Set();
+        for (const ch of up) {
+            if (allowed.includes(ch)) {
+                seq += (mode === "dna" && ch === "U") ? "T" : ch;
+            } else {
+                invalid.add(ch);
+            }
+        }
+        e.seq = seq;
+        e.invalid = Array.from(invalid).sort().join("");
+        e.hasIupac = mode === "dna" && /[^ACGT]/.test(seq);
+    }
+    return entries;
+}
+
+function dgDedup(entries) {
+    const map = new Map();
+    const order = [];
+    for (const e of entries) {
+        if (!map.has(e.seq)) {
+            map.set(e.seq, { seq: e.seq, ids: [], entries: [] });
+            order.push(e.seq);
+        }
+        const rec = map.get(e.seq);
+        rec.ids.push(e.id);
+        rec.entries.push(e);
+    }
+    return order.map(seq => map.get(seq));
+}
+
+function dgExpandDnaEntries(entries) {
+    const map = new Map();
+    const order = [];
+    for (const e of entries) {
+        const concrete = e.hasIupac ? dgExpandPattern(e.seq, DG_MAX_EXPAND) : [e.seq];
+        if (!concrete) {
+            throw new Error("输入序列 " + e.id + " 的简并组合过多（超过 " + DG_MAX_EXPAND +
+                " 条），请减少简并位点或分批处理。");
+        }
+        for (const s of concrete) {
+            if (!map.has(s)) {
+                map.set(s, { seq: s, ids: [] });
+                order.push(s);
+                if (map.size > DG_MAX_SEQS) {
+                    throw new Error("展开后的唯一序列超过 " + DG_MAX_SEQS + " 条，请减少输入或简并位点。");
+                }
+            }
+            map.get(s).ids.push(e.id);
+        }
+    }
+    return order.map(s => map.get(s));
+}
+
+function dgValidateEntries(entries, mode) {
+    const bad = entries.filter(e => !e.seq || e.invalid);
+    const good = entries.filter(e => e.seq && !e.invalid);
+    if (!good.length) {
+        return { ok: false, error: "没有有效序列。" + (bad.length ? " 请检查非标准字符。" : "") };
+    }
+    const L = good[0].seq.length;
+    if (!L) return { ok: false, error: "序列为空。" };
+    const maxLen = mode === "aa" ? Math.floor(DG_MAX_LEN / 3) : DG_MAX_LEN;
+    if (L > maxLen) {
+        const msg = mode === "aa"
+            ? "氨基酸序列过长（" + L + " aa，反向翻译后约 " + (L * 3) + " nt），当前版本最多支持 " + maxLen + " aa。"
+            : "序列过长（" + L + " nt），当前版本最多支持 " + DG_MAX_LEN + " nt。";
+        return { ok: false, error: msg };
+    }
+    const diff = good.filter(e => e.seq.length !== L);
+    if (diff.length) {
+        return {
+            ok: false,
+            error: "序列长度不一致：" + diff.slice(0, 6).map(e => e.id + "=" + e.seq.length).join("、") +
+                (diff.length > 6 ? " 等" : "") + "；请先比对/裁剪到等长。"
+        };
+    }
+    if (good.length > DG_MAX_SEQS) {
+        return { ok: false, error: "有效序列过多（" + good.length + " 条），当前版本最多支持 " + DG_MAX_SEQS + " 条，请分批处理。" };
+    }
+    return { ok: true, good, bad, length: L };
+}
+
+function dgBestCodons(speciesKey) {
+    const species = SPECIES[speciesKey] || SPECIES.ecoli;
+    const freq = species.freq || {};
+    const best = {};
+    for (const aa of Object.keys(CO_SYNONYMS)) {
+        let codon = null, bestF = -Infinity;
+        for (const u of CO_SYNONYMS[aa]) {
+            const f = freq[u] || 0;
+            if (f > bestF) { bestF = f; codon = u; }
+        }
+        best[aa] = codon ? codon.replace(/U/g, "T") : null;
+    }
+    let stopU = "UAA", stopF = -Infinity;
+    for (const u of ["UAA", "UAG", "UGA"]) {
+        const f = freq[u] || 0;
+        if (f > stopF) { stopF = f; stopU = u; }
+    }
+    best["*"] = stopU.replace(/U/g, "T");
+    return best;
+}
+
+function dgReverseTranslate(aaSeq, speciesKey) {
+    const best = dgBestCodons(speciesKey);
+    let dna = "";
+    for (const ch of aaSeq) {
+        const codon = best[ch];
+        if (!codon) throw new Error("无法反向翻译氨基酸：" + ch);
+        dna += codon;
+    }
+    return dna;
+}
+
+function dgTranslateDna(dna) {
+    let aa = "";
+    for (let i = 0; i + 2 < dna.length; i += 3) {
+        const codon = dna.slice(i, i + 3).replace(/T/g, "U");
+        aa += CODON_MAP[codon] || "?";
+    }
+    return aa;
+}
+
+function dgBinom(n, k) {
+    if (k < 0 || k > n) return 0;
+    if (k === 0) return 1;
+    k = Math.min(k, n - k);
+    let r = 1;
+    for (let i = 1; i <= k; i++) r = r * (n - k + i) / i;
+    return Math.round(r);
+}
+
+function dgIupacFromBases(bases) {
+    const key = Array.from(new Set(bases)).sort().join("");
+    return DG_BASES_TO_IUPAC[key] || null;
+}
+
+function dgEnumerateSubcubes(seqs, maxVar, maxExtra = 0, opts = {}) {
+    const N = seqs.length;
+    const encodeVar = typeof opts.encodeVar === "function" ? opts.encodeVar : dgIupacFromBases;
+    const exactCodon = typeof opts.exactCodon === "function" ? opts.exactCodon : null;
+    const storeSets = !!opts.storeSets;
+    if (N < 2) return { candidates: [], Kmax: 0, polymorphic: 0 };
+    const L = seqs[0].length;
+    const poly = [];
+    for (let j = 0; j < L; j++) {
+        const first = seqs[0][j];
+        for (let i = 1; i < N; i++) {
+            if (seqs[i][j] !== first) { poly.push(j); break; }
+        }
+    }
+    const P = poly.length;
+    const autoK = Math.max(0, Math.floor(Math.log2(N + maxExtra)));
+    let Kmax = maxVar > 0 ? Math.min(maxVar, autoK) : autoK;
+    Kmax = Math.min(Kmax, P);
+    if (Kmax < 1) return { candidates: [], Kmax, polymorphic: P };
+    let combos = 0;
+    for (let k = 1; k <= Kmax; k++) {
+        combos += dgBinom(P, k);
+        if (combos > DG_MAX_COMBOS) {
+            throw new Error("候选组合过多（约 " + combos + "），请减少输入序列/长度，或把“最大可变位点”设小一些。");
+        }
+    }
+    const work = combos * N * L;
+    if (work > DG_MAX_WORK) {
+        throw new Error("搜索空间过大（约 " + work + " 次位点运算），请减少序列条数/长度，或把“最大可变位点”设小一些。");
+    }
+    const found = new Map();
+    const inV = new Uint8Array(L);
+    const V = [];
+    function processV() {
+        const groups = new Map();
+        for (let i = 0; i < N; i++) {
+            const s = seqs[i];
+            let key = "";
+            for (let j = 0; j < L; j++) if (!inV[j]) key += s[j];
+            let arr = groups.get(key);
+            if (!arr) { arr = []; groups.set(key, arr); }
+            arr.push(i);
+        }
+        for (const idxs of groups.values()) {
+            if (idxs.length < 2) continue;
+            const basesAt = [];
+            let prod = 1, ok = true;
+            for (const j of V) {
+                const set = new Set();
+                for (const i of idxs) set.add(seqs[i][j]);
+                if (set.size < 2) { ok = false; break; }
+                basesAt.push(set);
+                prod *= set.size;
+                if (prod > idxs.length + maxExtra) { ok = false; break; }
+            }
+            if (!ok) continue;
+            if (exactCodon) {
+                let exactOk = true;
+                for (const set of basesAt) {
+                    if (!exactCodon(set)) { exactOk = false; break; }
+                }
+                if (!exactOk) continue;
+            }
+            const extra = prod - idxs.length;
+            if (extra < 0 || extra > maxExtra) continue;
+            const chars = seqs[idxs[0]].split("");
+            let valid = true;
+            for (let t = 0; t < V.length; t++) {
+                const code = encodeVar(basesAt[t]);
+                if (!code) { valid = false; break; }
+                chars[V[t]] = code;
+            }
+            if (!valid) continue;
+            const pattern = chars.join("");
+            if (!found.has(pattern)) {
+                found.set(pattern, {
+                    pattern,
+                    cover: idxs.slice(),
+                    varPos: V.slice(),
+                    varSets: storeSets ? basesAt.map(s => Array.from(s).sort()) : undefined,
+                    degeneracy: prod,
+                    extra
+                });
+            }
+        }
+    }
+    function comb(start, k) {
+        if (V.length === k) { processV(); return; }
+        for (let t = start; t < P; t++) {
+            V.push(poly[t]);
+            inV[poly[t]] = 1;
+            comb(t + 1, k);
+            inV[poly[t]] = 0;
+            V.pop();
+        }
+    }
+    for (let k = 1; k <= Kmax; k++) comb(0, k);
+    return { candidates: Array.from(found.values()), Kmax, polymorphic: P };
+}
+
+function dgBuildCandidates(seqs, maxVar, maxExtra = 0, opts = {}) {
+    const info = dgEnumerateSubcubes(seqs, maxVar, maxExtra, opts);
+    const candidates = info.candidates.slice();
+    for (let i = 0; i < seqs.length; i++) {
+        if (!candidates.some(c => c.pattern === seqs[i] && c.cover.length === 1)) {
+            candidates.push({ pattern: seqs[i], cover: [i], varPos: [], varSets: [], degeneracy: 1, extra: 0 });
+        }
+    }
+    return { candidates, Kmax: info.Kmax, polymorphic: info.polymorphic };
+}
+
+function dgPopcount32(v) {
+    v = v - ((v >> 1) & 0x55555555);
+    v = (v & 0x33333333) + ((v >> 2) & 0x33333333);
+    return (((v + (v >> 4)) & 0x0F0F0F0F) * 0x01010101) >> 24;
+}
+
+function dgPopcount(mask) {
+    let c = 0;
+    while (mask > 0n) {
+        c += dgPopcount32(Number(mask & 0xffffffffn));
+        mask >>= 32n;
+    }
+    return c;
+}
+
+function dgBitIndex(low) {
+    let idx = 0;
+    while ((low & 1n) === 0n) { low >>= 1n; idx++; }
+    return idx;
+}
+
+function dgPrepareCandidates(candidates) {
+    const seen = new Set();
+    const uniq = [];
+    for (const c of candidates) {
+        if (seen.has(c.pattern)) continue;
+        seen.add(c.pattern);
+        let mask = 0n;
+        for (const i of c.cover) mask |= 1n << BigInt(i);
+        c.mask = mask;
+        c.size = c.cover.length;
+        c.extra = c.extra || 0;
+        c.varCount = c.varPos.length;
+        uniq.push(c);
+    }
+    uniq.sort((a, b) => b.size - a.size || a.extra - b.extra ||
+        a.degeneracy - b.degeneracy || a.varCount - b.varCount);
+    return uniq;
+}
+
+function dgRemoveDominated(candidates) {
+    const sorted = candidates.slice().sort((a, b) => b.size - a.size || a.extra - b.extra);
+    const kept = [];
+    for (const c of sorted) {
+        let dominated = false;
+        for (const k of kept) {
+            if ((c.mask & k.mask) === c.mask && k.extra <= c.extra) { dominated = true; break; }
+        }
+        if (!dominated) kept.push(c);
+    }
+    return kept;
+}
+
+function dgGreedy(candidates, allMask, mode) {
+    const chosen = [];
+    let remaining = allMask;
+    while (remaining !== 0n) {
+        let best = null, bestGain = -1, bestExtra = Infinity;
+        let bestDeg = Infinity, bestVar = Infinity;
+        for (const c of candidates) {
+            if (mode === "partition" && (c.mask & remaining) !== c.mask) continue;
+            const gain = dgPopcount(c.mask & remaining);
+            if (gain <= 0) continue;
+            if (gain > bestGain ||
+                (gain === bestGain && (c.extra < bestExtra ||
+                (c.extra === bestExtra && (c.degeneracy < bestDeg ||
+                (c.degeneracy === bestDeg && c.varCount < bestVar)))))) {
+                best = c; bestGain = gain; bestExtra = c.extra;
+                bestDeg = c.degeneracy; bestVar = c.varCount;
+            }
+        }
+        if (!best) break;
+        chosen.push(best);
+        remaining &= ~best.mask;
+    }
+    return chosen;
+}
+
+function dgRemoveRedundantCover(chosen, allMask) {
+    let changed = true;
+    while (changed) {
+        changed = false;
+        for (let i = chosen.length - 1; i >= 0; i--) {
+            let union = 0n;
+            for (let j = 0; j < chosen.length; j++) {
+                if (j !== i) union |= chosen[j].mask;
+            }
+            if ((union & allMask) === allMask) {
+                chosen.splice(i, 1);
+                changed = true;
+            }
+        }
+    }
+    return chosen;
+}
+
+function dgExact(candidates, allMask, N, mode, greedyBest, maxSteps, maxMs) {
+    const byIndex = Array.from({ length: N }, () => []);
+    let maxCoverage = 1;
+    for (const c of candidates) {
+        if (c.size > maxCoverage) maxCoverage = c.size;
+        for (const i of c.cover) byIndex[i].push(c);
+    }
+    for (const list of byIndex) list.sort((a, b) => b.size - a.size ||
+        a.extra - b.extra || a.degeneracy - b.degeneracy);
+
+    let best = greedyBest.slice();
+    let bestCount = best.length;
+    let bestExtra = best.reduce((s, c) => s + c.extra, 0);
+    let bestDeg = best.reduce((s, c) => s + c.degeneracy, 0);
+    let bestVar = best.reduce((s, c) => s + c.varCount, 0);
+    let steps = 0;
+    let aborted = false;
+    const t0 = Date.now();
+    const seen = new Map();
+
+    function consider(chosen, extra, deg, vr) {
+        const count = chosen.length;
+        if (count < bestCount ||
+            (count === bestCount && (extra < bestExtra ||
+            (extra === bestExtra && (deg < bestDeg ||
+            (deg === bestDeg && vr < bestVar)))))) {
+            best = chosen.slice();
+            bestCount = count; bestExtra = extra; bestDeg = deg; bestVar = vr;
+        }
+    }
+
+    function lowerBound(remaining) {
+        const cnt = dgPopcount(remaining);
+        return cnt === 0 ? 0 : Math.ceil(cnt / maxCoverage);
+    }
+
+    function dfs(remaining, chosen, extra, deg, vr) {
+        if (aborted) return;
+        steps++;
+        if (steps > maxSteps || ((steps & 1023) === 0 && Date.now() - t0 > maxMs)) {
+            aborted = true;
+            return;
+        }
+        if (remaining === 0n) { consider(chosen, extra, deg, vr); return; }
+        if (chosen.length >= bestCount) return;
+        if (chosen.length + lowerBound(remaining) >= bestCount) return;
+        const prev = seen.get(remaining);
+        if (prev !== undefined &&
+            (prev.count < chosen.length || (prev.count === chosen.length && prev.extra <= extra))) return;
+        seen.set(remaining, { count: chosen.length, extra });
+
+        let bestList = null;
+        let tmp = remaining;
+        while (tmp !== 0n) {
+            const low = tmp & -tmp;
+            const idx = dgBitIndex(low);
+            let list = byIndex[idx];
+            if (mode === "partition") {
+                list = list.filter(c => (c.mask & remaining) === c.mask);
+            } else {
+                list = list.filter(c => (c.mask & remaining) !== 0n);
+            }
+            if (!bestList || list.length < bestList.length) {
+                bestList = list;
+                if (!list.length) break;
+            }
+            tmp &= tmp - 1n;
+        }
+        if (!bestList || !bestList.length) return;
+        bestList.sort((a, b) => b.size - a.size || a.extra - b.extra ||
+            a.degeneracy - b.degeneracy);
+        for (const c of bestList) {
+            if (mode === "partition" && (c.mask & remaining) !== c.mask) continue;
+            dfs(remaining & ~c.mask, chosen.concat(c),
+                extra + c.extra, deg + c.degeneracy, vr + c.varCount);
+            if (aborted) return;
+        }
+    }
+
+    dfs(allMask, [], 0, 0, 0);
+    return { solution: best, exact: !aborted, steps };
+}
+
+function dgSolveSet(seqs, maxVar, mode, maxExtra = 0, opts = {}) {
+    const N = seqs.length;
+    const allMask = (1n << BigInt(N)) - 1n;
+    const built = dgBuildCandidates(seqs, maxVar, maxExtra, opts);
+    let cands = dgPrepareCandidates(built.candidates);
+    if (mode === "cover") cands = dgRemoveDominated(cands);
+    let greedy = dgGreedy(cands, allMask, mode);
+    if (mode === "cover") greedy = dgRemoveRedundantCover(greedy, allMask);
+    const exactResult = dgExact(cands, allMask, N, mode, greedy, 200000, 1600);
+    return {
+        solution: exactResult.solution,
+        exact: exactResult.exact,
+        greedyCount: greedy.length,
+        steps: exactResult.steps,
+        maxExtra,
+        candidates: cands,
+        built
+    };
+}
+
+function dgExpandPattern(pattern, limit = 100000) {
+    let out = [""];
+    for (const ch of pattern) {
+        const bases = DG_IUPAC_TO_BASES[ch];
+        if (!bases) return null;
+        const next = [];
+        for (const prefix of out) for (const b of bases) next.push(prefix + b);
+        out = next;
+        if (out.length > limit) return null;
+    }
+    return out;
+}
+
+function dgValidateSolution(solution, seqs, mode, maxExtra = 0) {
+    const inputSet = new Set(seqs);
+    const covered = new Set();
+    for (const c of solution) {
+        const exp = dgExpandPattern(c.pattern);
+        if (!exp) throw new Error("模式展开失败：" + c.pattern);
+        if (exp.length !== c.degeneracy) throw new Error("模式简并度不一致：" + c.pattern);
+        const expSet = new Set(exp);
+        const coverSeqs = new Set(c.cover.map(i => seqs[i]));
+        const intersection = new Set();
+        for (const s of expSet) if (inputSet.has(s)) intersection.add(s);
+        const extra = expSet.size - intersection.size;
+        if (c.extra !== undefined && c.extra !== extra) {
+            throw new Error("模式额外组合计数不一致：" + c.pattern);
+        }
+        if (extra > maxExtra) {
+            throw new Error("模式额外组合超过上限：" + c.pattern + " 多出 " + extra + " 条（上限 " + maxExtra + "）");
+        }
+        if (intersection.size !== coverSeqs.size || !Array.from(coverSeqs).every(s => intersection.has(s))) {
+            throw new Error("模式覆盖集合与展开不一致：" + c.pattern);
+        }
+        for (const i of c.cover) {
+            if (mode === "partition" && covered.has(i)) throw new Error("分区方案存在重复覆盖：" + (i + 1));
+            covered.add(i);
+        }
+    }
+    if (mode === "partition" && covered.size !== seqs.length) throw new Error("分区方案未覆盖全部序列");
+    if (mode === "cover") {
+        const all = new Set();
+        for (const c of solution) for (const i of c.cover) all.add(i);
+        if (all.size !== seqs.length) throw new Error("覆盖方案未覆盖全部序列");
+    }
+}
+
+function dgValidateStrict(solution, seqs, mode) {
+    return dgValidateSolution(solution, seqs, mode, 0);
+}
+
+function dgCompute(raw, mode, maxVar, speciesKey, maxExtra = 0) {
+    maxExtra = Number.isFinite(maxExtra) ? Math.floor(maxExtra) : 0;
+    if (maxExtra < 0) maxExtra = 0;
+    if (maxExtra > DG_MAX_EXTRA) {
+        throw new Error("宽松度超过上限（最大 " + DG_MAX_EXTRA + " 条额外组合/模式）。");
+    }
+    const entries = dgParseEntries(raw, mode);
+    const val = dgValidateEntries(entries, mode);
+    if (!val.ok) throw new Error(val.error);
+    let unique, hasIupac = false;
+    if (mode === "aa") {
+        unique = dgDedup(val.good);
+        for (const u of unique) {
+            u.dna = dgReverseTranslate(u.seq, speciesKey);
+            const back = dgTranslateDna(u.dna);
+            if (back !== u.seq) {
+                throw new Error("反向翻译校验失败：" + u.ids.join(",") + "（" + u.seq + " → " + back + "）");
+            }
+            u.compSeq = u.dna;
+        }
+        const dnaLen = unique[0].dna.length;
+        if (dnaLen > DG_MAX_LEN) {
+            throw new Error("反向翻译后的 DNA 过长（" + dnaLen + " nt），当前版本最多支持 " + DG_MAX_LEN + " nt。");
+        }
+    } else {
+        hasIupac = val.good.some(e => e.hasIupac);
+        unique = dgExpandDnaEntries(val.good);
+        for (const u of unique) u.compSeq = u.seq;
+    }
+    const seqs = unique.map(u => u.compSeq);
+    if (seqs.length > DG_MAX_SEQS) {
+        throw new Error("唯一序列过多（" + seqs.length + " 条），当前版本最多支持 " + DG_MAX_SEQS + " 条。");
+    }
+    const partition = dgSolveSet(seqs, maxVar, "partition", maxExtra);
+    const cover = dgSolveSet(seqs, maxVar, "cover", maxExtra);
+    dgValidateSolution(partition.solution, seqs, "partition", maxExtra);
+    dgValidateSolution(cover.solution, seqs, "cover", maxExtra);
+    return {
+        mode, speciesKey, entries: val.good, bad: val.bad, unique, seqs, maxVar, maxExtra, hasIupac,
+        length: mode === "aa" ? unique[0].dna.length : unique[0].seq.length,
+        partition, cover
+    };
+}
+
+function dgAaConsensusCodon(aaSet) {
+    const aas = Array.from(new Set(aaSet)).sort();
+    if (!aas.length) return null;
+    const sets = [new Set(), new Set(), new Set()];
+    for (const aa of aas) {
+        const codons = aa === "*"
+            ? ["TAA", "TAG", "TGA"]
+            : (CO_SYNONYMS[aa] || []).map(c => c.replace(/U/g, "T"));
+        if (!codons.length) return null;
+        for (const codon of codons) {
+            for (let i = 0; i < 3; i++) sets[i].add(codon[i]);
+        }
+    }
+    const bases = sets.map(s => Array.from(s).sort().join(""));
+    const pattern = bases.map(b => DG_BASES_TO_IUPAC[b] || "N").join("");
+    const degeneracy = sets[0].size * sets[1].size * sets[2].size;
+    return { aas, pattern, bases: bases.map(b => b.split("")), degeneracy };
+}
+
+function dgAaEncodeVar(set) {
+    return "[" + Array.from(set).sort().join("") + "]";
+}
+
+let dgAaExactTableCache = null;
+function dgAaExactTable() {
+    if (dgAaExactTableCache) return dgAaExactTableCache;
+    const codes = Object.keys(DG_IUPAC_TO_BASES);
+    const best = new Map();
+    for (const a of codes) for (const b of codes) for (const c of codes) {
+        const pattern = a + b + c;
+        const aas = new Set();
+        let count = 0;
+        for (const x of DG_IUPAC_TO_BASES[a]) {
+            for (const y of DG_IUPAC_TO_BASES[b]) {
+                for (const z of DG_IUPAC_TO_BASES[c]) {
+                    aas.add(dgTranslateDna(x + y + z));
+                    count++;
+                }
+            }
+        }
+        const key = Array.from(aas).sort().join("");
+        const prev = best.get(key);
+        if (!prev || count > prev.degeneracy) {
+            best.set(key, { pattern, degeneracy: count, aas: Array.from(aas).sort() });
+        }
+    }
+    dgAaExactTableCache = best;
+    return best;
+}
+
+function dgAaExactCodon(aaSet) {
+    const key = Array.from(new Set(aaSet)).sort().join("");
+    const hit = dgAaExactTable().get(key);
+    return hit ? { pattern: hit.pattern, degeneracy: hit.degeneracy, aas: hit.aas.slice() } : null;
+}
+
+function dgAaExactPositionInfo(aaSet) {
+    const info = dgAaExactCodon(aaSet);
+    if (!info) return null;
+    info.observed = Array.from(new Set(aaSet)).sort();
+    info.extraAa = [];
+    info.extraCodons = 0;
+    info.coveredCodons = info.degeneracy;
+    info.producedAa = info.aas.slice();
+    info.isExact = true;
+    return info;
+}
+
+function dgAaPositionInfo(aaSet) {
+    const info = dgAaConsensusCodon(aaSet);
+    if (!info) return null;
+    const exp = dgExpandPattern(info.pattern);
+    if (!exp) return null;
+    const aaProduced = new Set();
+    let covered = 0;
+    for (const codon of exp) {
+        const aa = dgTranslateDna(codon);
+        aaProduced.add(aa);
+        if (info.aas.includes(aa)) covered++;
+    }
+    info.observed = info.aas.slice();
+    info.extraAa = Array.from(aaProduced).filter(a => !info.aas.includes(a)).sort();
+    info.extraCodons = exp.length - covered;
+    info.coveredCodons = covered;
+    info.producedAa = Array.from(aaProduced).sort();
+    return info;
+}
+
+function dgAaBuildCandidatePattern(c, seqs) {
+    const L = seqs[0].length;
+    const baseSeq = seqs[c.cover[0]];
+    const varMap = new Map();
+    for (let t = 0; t < c.varPos.length; t++) varMap.set(c.varPos[t], c.varSets[t]);
+    const positions = [];
+    let dnaPattern = "";
+    let dnaDegeneracy = 1;
+    let encodedAaCombos = 1;
+    for (let p = 0; p < L; p++) {
+        const aaSet = varMap.get(p) || [baseSeq[p]];
+        const info = dgAaExactPositionInfo(aaSet);
+        if (!info) throw new Error("第 " + (p + 1) + " 位氨基酸集合无法用单个无冗余简并密码子表示：" + aaSet.join(","));
+        info.position = p;
+        info.isVariable = varMap.has(p);
+        positions.push(info);
+        dnaPattern += info.pattern;
+        dnaDegeneracy *= info.degeneracy;
+        encodedAaCombos *= info.producedAa.length;
+        if (dnaDegeneracy > DG_MAX_AA_DEGEN) {
+            throw new Error("简并度过高（超过 " + DG_MAX_AA_DEGEN + "），请减少蛋白数量或可变位点。");
+        }
+    }
+    return { dnaPattern, positions, dnaDegeneracy, encodedAaCombos };
+}
+
+function dgAaConsensusFromSeqs(seqs) {
+    const L = seqs[0].length;
+    const positions = [];
+    let pattern = "";
+    let degeneracy = 1;
+    let encodedAaCombos = 1;
+    for (let p = 0; p < L; p++) {
+        const aaSet = new Set(seqs.map(s => s[p]));
+        const info = dgAaPositionInfo(aaSet);
+        if (!info) throw new Error("第 " + (p + 1) + " 位无法生成密码子公约数：" + Array.from(aaSet).join(","));
+        const exact = dgAaExactCodon(aaSet);
+        info.exactPattern = exact ? exact.pattern : "";
+        info.exactDegeneracy = exact ? exact.degeneracy : 0;
+        info.exactAvailable = !!exact;
+        info.position = p;
+        info.isVariable = aaSet.size > 1;
+        positions.push(info);
+        pattern += info.pattern;
+        degeneracy *= info.degeneracy;
+        encodedAaCombos *= info.producedAa.length;
+    }
+    return { pattern, positions, degeneracy, encodedAaCombos, length: L, dnaLength: L * 3 };
+}
+
+function dgValidateAaSolution(solution, seqs, mode, maxExtra) {
+    const covered = new Set();
+    for (const c of solution) {
+        let degeneracy = 1;
+        for (const set of (c.varSets || [])) degeneracy *= set.length;
+        const extra = degeneracy - c.cover.length;
+        if (extra < 0 || extra > maxExtra) {
+            throw new Error("AA 模式额外组合超过上限：" + c.pattern + " 多出 " + extra + " 条（上限 " + maxExtra + "）");
+        }
+        const base = seqs[c.cover[0]];
+        for (const i of c.cover) {
+            const s = seqs[i];
+            for (let p = 0; p < s.length; p++) {
+                const t = c.varPos.indexOf(p);
+                if (t >= 0) {
+                    if (!c.varSets[t].includes(s[p])) {
+                        throw new Error("AA 模式与覆盖序列不一致：" + c.pattern);
+                    }
+                } else if (s[p] !== base[p]) {
+                    throw new Error("AA 模式固定位点与覆盖序列不一致：" + c.pattern);
+                }
+            }
+            if (mode === "partition" && covered.has(i)) throw new Error("分区方案存在重复覆盖：" + (i + 1));
+            covered.add(i);
+        }
+    }
+    if (mode === "partition" && covered.size !== seqs.length) throw new Error("分区方案未覆盖全部序列");
+    if (mode === "cover") {
+        const all = new Set();
+        for (const c of solution) for (const i of c.cover) all.add(i);
+        if (all.size !== seqs.length) throw new Error("覆盖方案未覆盖全部序列");
+    }
+}
+
+function dgAaGcdDesign(raw, maxVar = 0, maxExtra = 0) {
+    maxExtra = Number.isFinite(maxExtra) ? Math.floor(maxExtra) : 0;
+    if (maxExtra < 0) maxExtra = 0;
+    if (maxExtra > DG_MAX_EXTRA) {
+        throw new Error("宽松度超过上限（最大 " + DG_MAX_EXTRA + " 条额外组合/模式）。");
+    }
+    const entries = dgParseEntries(raw, "aa");
+    const val = dgValidateEntries(entries, "aa");
+    if (!val.ok) throw new Error(val.error);
+    const unique = dgDedup(val.good);
+    const seqs = unique.map(u => u.seq);
+    const opts = { encodeVar: dgAaEncodeVar, storeSets: true, exactCodon: dgAaExactCodon };
+    const partition = dgSolveSet(seqs, maxVar, "partition", maxExtra, opts);
+    const cover = dgSolveSet(seqs, maxVar, "cover", maxExtra, opts);
+    dgValidateAaSolution(partition.solution, seqs, "partition", maxExtra);
+    dgValidateAaSolution(cover.solution, seqs, "cover", maxExtra);
+    const enrich = (c) => {
+        const built = dgAaBuildCandidatePattern(c, seqs);
+        c.aaPattern = c.pattern;
+        c.dnaPattern = built.dnaPattern;
+        c.positions = built.positions;
+        c.dnaDegeneracy = built.dnaDegeneracy;
+        c.encodedAaCombos = built.encodedAaCombos;
+        return c;
+    };
+    partition.solution.forEach(enrich);
+    cover.solution.forEach(enrich);
+    const consensus = dgAaConsensusFromSeqs(seqs);
+    return {
+        strategy: "gcd",
+        entries: val.good, bad: val.bad, unique, length: consensus.length, dnaLength: consensus.dnaLength,
+        maxVar, maxExtra,
+        pattern: consensus.pattern, positions: consensus.positions, degeneracy: consensus.degeneracy,
+        encodedAaCombos: consensus.encodedAaCombos, consensus,
+        partition, cover
+    };
+}
+
+function dgAaVarPosText(c) {
+    return c.varPos.map((j, t) => {
+        const set = (c.varSets && c.varSets[t]) ? c.varSets[t].join("") : "";
+        const codon = c.positions && c.positions[j] ? c.positions[j].pattern : "";
+        return (j + 1) + ":[" + set + "]" + (codon ? "→" + codon : "");
+    }).join(" ");
+}
+
+function dgRenderAaTable(solution, tableId, mode, unique) {
+    const table = document.getElementById(tableId);
+    const coverCounts = new Array(unique.length).fill(0);
+    if (mode === "cover") {
+        for (const c of solution) for (const i of c.cover) coverCounts[i]++;
+    }
+    const rows = solution.slice().sort((a, b) => b.cover.length - a.cover.length ||
+        (a.extra || 0) - (b.extra || 0) || a.dnaDegeneracy - b.dnaDegeneracy);
+    let html = '<thead><tr><th>#</th><th>AA 模式</th><th>简并 DNA 模式</th><th>覆盖输入数</th>' +
+        '<th>唯一序列</th><th>AA 组合数</th><th>DNA 简并度</th><th>可变位点</th>' +
+        (mode === "cover" ? '<th>重复覆盖</th>' : '') +
+        '<th>覆盖 ID</th><th>子立方体额外 AA</th><th>编码蛋白数</th></tr></thead><tbody>';
+    if (!rows.length) {
+        html += '<tr><td colspan="' + (mode === "cover" ? 12 : 11) + '" class="empty">无结果</td></tr>';
+    } else {
+        rows.forEach((c, idx) => {
+            const ids = dgCoverageIds(c, unique);
+            const overlap = mode === "cover" ? c.cover.filter(i => coverCounts[i] > 1).length : 0;
+            html += '<tr>' +
+                '<td>' + (idx + 1) + '</td>' +
+                '<td class="dg-pattern">' + dgEsc(c.aaPattern) + '</td>' +
+                '<td class="dg-pattern">' + dgPatternHtml(c.dnaPattern) + '</td>' +
+                '<td class="num">' + ids.length + '</td>' +
+                '<td class="num">' + c.cover.length + '</td>' +
+                '<td class="num">' + c.degeneracy + '</td>' +
+                '<td class="num">' + c.dnaDegeneracy + '</td>' +
+                '<td>' + dgEsc(dgAaVarPosText(c) || "—") + '</td>' +
+                (mode === "cover" ? '<td class="num">' + overlap + '</td>' : '') +
+                '<td><span class="dg-idlist" title="' + dgEsc(ids.join(", ")) + '">' + dgEsc(ids.join(", ")) + '</span></td>' +
+                '<td class="num">' + (c.extra || 0) + '</td>' +
+                '<td class="num">' + c.encodedAaCombos + '</td>' +
+                '</tr>';
+        });
+    }
+    html += '</tbody>';
+    table.innerHTML = html;
+}
+
+function dgRenderAaGcd(result) {
+    dgLastRun = result;
+    const partitionExtra = result.partition.solution.reduce((s, c) => s + (c.extra || 0), 0);
+    const coverExtra = result.cover.solution.reduce((s, c) => s + (c.extra || 0), 0);
+    const stats = document.getElementById("dgStats");
+    stats.innerHTML =
+        '<div class="stat"><b>' + result.entries.length + '</b><span>输入蛋白</span></div>' +
+        '<div class="stat"><b>' + result.unique.length + '</b><span>唯一蛋白</span></div>' +
+        '<div class="stat"><b>' + result.length + '</b><span>蛋白长度 (aa)</span></div>' +
+        '<div class="stat green"><b>' + result.partition.solution.length + '</b><span>分区模式数</span></div>' +
+        '<div class="stat orange"><b>' + result.cover.solution.length + '</b><span>覆盖模式数</span></div>' +
+        '<div class="stat purple"><b>' + coverExtra + '</b><span>覆盖总额外 AA 组合</span></div>';
+    stats.style.display = "grid";
+    const exactText = (r) => r.exact ? "已证明最少" : "启发式（未证明最优）";
+    const effectiveK = result.partition.built.Kmax;
+    const modeText = result.maxExtra === 0
+        ? "严格模式：每个位点只看该组出现的氨基酸集合，子立方体不引入额外 AA 组合。"
+        : "宽松模式：每个子立方体最多允许 <b>" + result.maxExtra + "</b> 条子立方体额外 AA 组合（输入中不存在的氨基酸组合）。";
+    const summary = document.getElementById("dgSummary");
+    summary.style.display = "block";
+    summary.innerHTML =
+        modeText + "<br>" +
+        "分区方案：<b>" + result.partition.solution.length + "</b> 条（" + exactText(result.partition) +
+        "，每个蛋白只出现一次；子立方体总额外 AA <b>" + partitionExtra + "</b>）；" +
+        "覆盖方案：<b>" + result.cover.solution.length + "</b> 条（" + exactText(result.cover) +
+        "，允许重叠；子立方体总额外 AA <b>" + coverExtra + "</b>）。<br>" +
+        "每个可变位点只用<b>精确编码该位点氨基酸集合</b>的 IUPAC 密码子（不引入额外氨基酸）；" +
+        "若不存在这样的密码子，就把这些氨基酸拆到不同模式，不再强行合成冗余序列。" +
+        "实际可变位点上限：<b>" + effectiveK + "</b>（唯一蛋白 N=" + result.unique.length +
+        "，由输入值与 floor(log2(N+宽松度)) 取较小值）。" +
+        (result.bad.length ? "<br>已忽略 " + result.bad.length + " 条含非法字符的序列。" : "");
+
+    dgRenderAaTable(result.partition.solution, "dgPartitionTable", "partition", result.unique);
+    dgRenderAaTable(result.cover.solution, "dgCoverTable", "cover", result.unique);
+    document.getElementById("dgTransWrap").style.display = "none";
+    document.getElementById("dgTransTable").innerHTML = "";
+    document.getElementById("dgResultCard").style.display = "block";
+
+    const exactCount = result.consensus.positions.filter(p => p.exactAvailable).length;
+    const splitCount = result.consensus.positions.filter(p => !p.exactAvailable).length;
+    const cstats = document.getElementById("dgAaGcdStats");
+    cstats.innerHTML =
+        '<div class="stat"><b>' + result.consensus.positions.filter(p => p.isVariable).length +
+        '</b><span>可变位点</span></div>' +
+        '<div class="stat green"><b>' + exactCount + '</b><span>可精确合并位点</span></div>' +
+        '<div class="stat orange"><b>' + splitCount + '</b><span>需拆分位点</span></div>' +
+        '<div class="stat purple"><b>' + result.degeneracy + '</b><span>冗余参考简并度</span></div>';
+    cstats.style.display = "grid";
+    document.getElementById("dgAaGcdSummary").innerHTML =
+        "主结果只输出上方多条<b>无冗余精确模式</b>，不再输出单条全长 DNA。" +
+        "下表逐位点给出：该位点输入氨基酸集合对应的<b>精确密码子</b>（展开后不产生额外氨基酸），" +
+        "以及把全部同义密码子取并集得到的<b>冗余参考密码子</b>（仅对照，含额外氨基酸）。" +
+        "精确密码子显示“—（需拆分）”表示该位点无法用单个 IUPAC 密码子无冗余表示，必须拆成多条模式。";
+    const table = document.getElementById("dgAaGcdTable");
+    let html = '<thead><tr><th>位置</th><th>输入氨基酸</th><th>精确密码子</th><th>精确简并度</th>' +
+        '<th>冗余参考密码子</th><th>冗余额外氨基酸</th><th>冗余额外密码子</th></tr></thead><tbody>';
+    for (const info of result.consensus.positions) {
+        const exactCell = info.exactAvailable
+            ? dgPatternHtml(info.exactPattern)
+            : '<span class="dg-var">—（需拆分）</span>';
+        const exactDeg = info.exactAvailable ? info.exactDegeneracy : "—";
+        html += '<tr><td class="num">' + (info.position + 1) + '</td>' +
+            '<td class="dg-pattern">' + dgEsc(info.observed.join("")) + '</td>' +
+            '<td class="dg-pattern">' + exactCell + '</td>' +
+            '<td class="num">' + exactDeg + '</td>' +
+            '<td class="dg-pattern">' + dgPatternHtml(info.pattern) + '</td>' +
+            '<td>' + dgEsc(info.extraAa.join("") || "—") + '</td>' +
+            '<td class="num">' + info.extraCodons + '</td></tr>';
+    }
+    html += '</tbody>';
+    table.innerHTML = html;
+    document.getElementById("dgAaGcdCard").style.display = "block";
+}
+
+function dgAaGcdBuildFastaText(run) {
+    const out = [];
+    const add = (label, sol) => {
+        sol.forEach((c, idx) => {
+            const ids = dgCoverageIds(c, run.unique).join("|");
+            out.push(">" + label + "_" + (idx + 1) + " aa=" + c.aaPattern +
+                " coverage=" + c.cover.length + " aa_combos=" + c.degeneracy +
+                " dna_degeneracy=" + c.dnaDegeneracy + " extra_aa=" + (c.extra || 0) +
+                " encoded=" + c.encodedAaCombos + " ids=" + ids);
+            out.push(c.dnaPattern);
+        });
+    };
+    add("partition", run.partition.solution);
+    add("cover", run.cover.solution);
+    return out.join("\n");
+}
+
+function dgAaGcdBuildCsvText(run) {
+    const lines = ["位置,输入氨基酸,精确密码子,精确简并度,冗余参考密码子,冗余额外氨基酸,冗余额外密码子"];
+    for (const info of run.consensus.positions) {
+        lines.push([
+            info.position + 1, info.observed.join(""),
+            info.exactAvailable ? info.exactPattern : "—（需拆分）",
+            info.exactAvailable ? info.exactDegeneracy : "",
+            info.pattern, info.extraAa.join(""), info.extraCodons
+        ].map(dgCsvCell).join(","));
+    }
+    lines.push("");
+    lines.push("方案,序号,AA模式,简并DNA模式,覆盖输入数,唯一序列数,AA组合数,DNA简并度,可变位点,覆盖ID,子立方体额外AA,编码蛋白数");
+    const add = (label, sol) => {
+        sol.forEach((c, idx) => {
+            const ids = dgCoverageIds(c, run.unique);
+            lines.push([
+                label, idx + 1, c.aaPattern, c.dnaPattern, ids.length, c.cover.length,
+                c.degeneracy, c.dnaDegeneracy, dgAaVarPosText(c), ids.join(";"),
+                c.extra || 0, c.encodedAaCombos
+            ].map(dgCsvCell).join(","));
+        });
+    };
+    add("分区", run.partition.solution);
+    add("覆盖", run.cover.solution);
+    return lines.join("\r\n");
+}
+
+function dgAaGcdBuildCopyText(run) {
+    const lines = [];
+    lines.push("氨基酸密码子公约数简并（无物种偏好，主结果无冗余）");
+    lines.push("输入蛋白: " + run.entries.length + " 条，唯一蛋白: " + run.unique.length +
+        " 条，蛋白长度: " + run.length + " aa");
+    lines.push("宽松度: 每条模式最多 " + run.maxExtra + " 条子立方体额外 AA 组合" +
+        (run.maxExtra === 0 ? "（严格模式）" : ""));
+    lines.push("分区模式: " + run.partition.solution.length + " 条（" +
+        (run.partition.exact ? "已证明最少" : "启发式") + "）");
+    lines.push("覆盖模式: " + run.cover.solution.length + " 条（" +
+        (run.cover.exact ? "已证明最少" : "启发式") + "）");
+    lines.push("");
+    lines.push("【逐位点参考】位置\t输入氨基酸\t精确密码子\t精确简并度\t冗余参考密码子\t冗余额外氨基酸\t冗余额外密码子");
+    for (const info of run.consensus.positions) {
+        lines.push([
+            info.position + 1, info.observed.join(""),
+            info.exactAvailable ? info.exactPattern : "—（需拆分）",
+            info.exactAvailable ? info.exactDegeneracy : "—",
+            info.pattern, info.extraAa.join("") || "—", info.extraCodons
+        ].join("\t"));
+    }
+    lines.push("");
+    lines.push("【分区/覆盖方案】方案\t序号\tAA模式\t简并DNA模式\t覆盖输入数\tAA组合数\tDNA简并度\t可变位点\t覆盖ID\t子立方体额外AA\t编码蛋白数");
+    const add = (label, sol) => {
+        sol.forEach((c, idx) => {
+            const ids = dgCoverageIds(c, run.unique);
+            lines.push([
+                label, idx + 1, c.aaPattern, c.dnaPattern, ids.length, c.degeneracy,
+                c.dnaDegeneracy, dgAaVarPosText(c), ids.join(";"), c.extra || 0,
+                c.encodedAaCombos
+            ].join("\t"));
+        });
+    };
+    add("分区", run.partition.solution);
+    add("覆盖", run.cover.solution);
+    return lines.join("\n");
+}
+
+function dgCoverageIds(candidate, unique) {
+    const seen = new Set();
+    const ids = [];
+    for (const i of candidate.cover) {
+        const u = unique[i];
+        if (!u) continue;
+        for (const id of u.ids) {
+            if (!seen.has(id)) { seen.add(id); ids.push(id); }
+        }
+    }
+    return ids;
+}
+
+function dgVarPosText(candidate) {
+    return candidate.varPos.map(j => {
+        const code = candidate.pattern[j];
+        const bases = DG_IUPAC_TO_BASES[code] || "";
+        return (j + 1) + ":" + code + "(" + bases + ")";
+    }).join(" ");
+}
+
+function dgPatternHtml(pattern) {
+    return pattern.split("").map(ch => /[ACGT]/.test(ch) ? ch : '<span class="dg-var">' + ch + '</span>').join("");
+}
+
+function dgRenderTable(solution, tableId, mode, unique) {
+    const table = document.getElementById(tableId);
+    const coverCounts = new Array(unique.length).fill(0);
+    if (mode === "cover") {
+        for (const c of solution) for (const i of c.cover) coverCounts[i]++;
+    }
+    const rows = solution.slice().sort((a, b) => b.size - a.size || a.pattern.localeCompare(b.pattern));
+    let html = '<thead><tr><th>#</th><th>简并模式</th><th>覆盖输入数</th><th>唯一序列</th><th>简并度</th><th>可变位点</th>' +
+        (mode === "cover" ? '<th>重复覆盖</th>' : '') + '<th>覆盖 ID</th><th>额外组合</th></tr></thead><tbody>';
+    if (!rows.length) {
+        html += '<tr><td colspan="' + (mode === "cover" ? 9 : 8) + '" class="empty">无结果</td></tr>';
+    } else {
+        rows.forEach((c, idx) => {
+            const ids = dgCoverageIds(c, unique);
+            const overlap = mode === "cover" ? c.cover.filter(i => coverCounts[i] > 1).length : 0;
+            html += '<tr>' +
+                '<td>' + (idx + 1) + '</td>' +
+                '<td class="dg-pattern">' + dgPatternHtml(c.pattern) + '</td>' +
+                '<td class="num">' + ids.length + '</td>' +
+                '<td class="num">' + c.cover.length + '</td>' +
+                '<td class="num">' + c.degeneracy + '</td>' +
+                '<td>' + dgEsc(dgVarPosText(c) || "—") + '</td>' +
+                (mode === "cover" ? '<td class="num">' + overlap + '</td>' : '') +
+                '<td><span class="dg-idlist" title="' + dgEsc(ids.join(", ")) + '">' + dgEsc(ids.join(", ")) + '</span></td>' +
+                '<td class="num">' + (c.extra || 0) + '</td>' +
+                '</tr>';
+        });
+    }
+    html += '</tbody>';
+    table.innerHTML = html;
+}
+
+function dgRenderTransTable(unique) {
+    let html = '<thead><tr><th>ID</th><th>蛋白序列</th><th>反向翻译 DNA</th></tr></thead><tbody>';
+    for (const u of unique) {
+        html += '<tr><td>' + dgEsc(u.ids.join(", ")) + '</td>' +
+            '<td class="dg-pattern">' + dgEsc(u.seq) + '</td>' +
+            '<td class="dg-pattern">' + dgEsc(u.dna || "") + '</td></tr>';
+    }
+    html += '</tbody>';
+    document.getElementById("dgTransTable").innerHTML = html;
+}
+
+function dgRenderResults(run) {
+    dgLastRun = run;
+    const stats = document.getElementById("dgStats");
+    const partitionExtra = run.partition.solution.reduce((s, c) => s + (c.extra || 0), 0);
+    const coverExtra = run.cover.solution.reduce((s, c) => s + (c.extra || 0), 0);
+    stats.innerHTML =
+        '<div class="stat"><b>' + run.entries.length + '</b><span>输入序列</span></div>' +
+        '<div class="stat"><b>' + run.unique.length + '</b><span>唯一序列</span></div>' +
+        '<div class="stat"><b>' + run.length + '</b><span>' + (run.mode === "aa" ? "DNA 长度 (nt)" : "序列长度") + '</span></div>' +
+        '<div class="stat green"><b>' + run.partition.solution.length + '</b><span>分区模式数</span></div>' +
+        '<div class="stat orange"><b>' + run.cover.solution.length + '</b><span>覆盖模式数</span></div>' +
+        '<div class="stat purple"><b>' + coverExtra + '</b><span>覆盖总额外</span></div>';
+    stats.style.display = "grid";
+
+    const exactText = (r) => r.exact ? "已证明最少" : "启发式（未证明最优）";
+    const effectiveK = run.partition.built.Kmax;
+    const modeText = run.maxExtra === 0
+        ? "严格模式：每条模式展开后只包含输入序列，无额外组合。"
+        : "宽松模式：每条模式最多允许 <b>" + run.maxExtra + "</b> 条额外组合（输入中不存在的序列）。";
+    const iupacText = run.hasIupac
+        ? "<br>输入含 IUPAC 简并码，已展开为 " + run.unique.length + " 条具体序列后压缩。"
+        : "";
+    const summary = document.getElementById("dgSummary");
+    summary.style.display = "block";
+    summary.innerHTML =
+        modeText + iupacText + "<br>" +
+        "分区方案：<b>" + run.partition.solution.length + "</b> 条（" + exactText(run.partition) +
+        "，每个序列只出现一次；总额外 <b>" + partitionExtra + "</b>）；" +
+        "覆盖方案：<b>" + run.cover.solution.length + "</b> 条（" + exactText(run.cover) +
+        "，允许重叠；总额外 <b>" + coverExtra + "</b>）。<br>" +
+        "实际可变位点上限：<b>" + effectiveK + "</b>（唯一序列 N=" + run.unique.length +
+        "，由输入值与 floor(log2(N+宽松度)) 取较小值）。" +
+        (run.bad.length ? "<br>已忽略 " + run.bad.length + " 条含非法字符的序列。" : "");
+
+    dgRenderTable(run.partition.solution, "dgPartitionTable", "partition", run.unique);
+    dgRenderTable(run.cover.solution, "dgCoverTable", "cover", run.unique);
+
+    if (run.mode === "aa") {
+        dgRenderTransTable(run.unique);
+        document.getElementById("dgTransWrap").style.display = "block";
+    } else {
+        document.getElementById("dgTransWrap").style.display = "none";
+        document.getElementById("dgTransTable").innerHTML = "";
+    }
+    document.getElementById("dgResultCard").style.display = "block";
+}
+
+function dgShowError(msg) {
+    const el = document.getElementById("dgError");
+    el.textContent = msg;
+    el.classList.add("show");
+    const summary = document.getElementById("dgSummary");
+    summary.style.display = "none";
+    summary.innerHTML = "";
+}
+
+function dgOnModeChange() {
+    const mode = document.getElementById("dgMode").value === "aa" ? "aa" : "dna";
+    const strategy = document.getElementById("dgStrategy").value === "bias" ? "bias" : "gcd";
+    document.getElementById("dgStrategyWrap").style.display = mode === "aa" ? "" : "none";
+    document.getElementById("dgSpeciesWrap").style.display = mode === "aa" && strategy === "bias" ? "" : "none";
+    document.getElementById("dgMaxVarWrap").style.display = "";
+    document.getElementById("dgMaxExtraWrap").style.display = "";
+}
+
+function loadDegenExample() {
+    const mode = document.getElementById("dgMode").value === "aa" ? "aa" : "dna";
+    const input = document.getElementById("dgInput");
+    if (mode === "aa") {
+        input.value = ">pep1\nMKTAYIAKQR\n>pep2\nMKTGYIAKQR\n>pep3\nMKTAYIAKHR\n>pep4\nMKTGYIAKHR\n>pep5\nACDEFGHIKL";
+    } else {
+        input.value = ">seq1\nATGAAACCCGGGTTTAA\n>seq2\nATGAAACCCGGGTTTAT\n" +
+            ">seq3\nATGAAACCCGGGTTTTA\n>seq4\nATGAAACCCGGGTTTTT\n" +
+            ">seq5\nATGAAACCCGGGCCCAA\n>seq6\nATGAAACCCGGGCCCAT";
+    }
+    clearDegenResults();
+}
+
+function clearDegenResults() {
+    dgLastRun = null;
+    const err = document.getElementById("dgError");
+    err.classList.remove("show");
+    err.textContent = "";
+    const stats = document.getElementById("dgStats");
+    stats.style.display = "none";
+    stats.innerHTML = "";
+    const summary = document.getElementById("dgSummary");
+    summary.style.display = "none";
+    summary.innerHTML = "";
+    document.getElementById("dgResultCard").style.display = "none";
+    document.getElementById("dgPartitionTable").innerHTML = "";
+    document.getElementById("dgCoverTable").innerHTML = "";
+    document.getElementById("dgTransWrap").style.display = "none";
+    document.getElementById("dgTransTable").innerHTML = "";
+    document.getElementById("dgAaGcdCard").style.display = "none";
+    document.getElementById("dgAaGcdStats").style.display = "none";
+    document.getElementById("dgAaGcdStats").innerHTML = "";
+    document.getElementById("dgAaGcdSummary").innerHTML = "";
+    document.getElementById("dgAaGcdTable").innerHTML = "";
+}
+
+function runDegenDesign() {
+    const errEl = document.getElementById("dgError");
+    errEl.classList.remove("show");
+    errEl.textContent = "";
+    const mode = document.getElementById("dgMode").value === "aa" ? "aa" : "dna";
+    const strategy = document.getElementById("dgStrategy").value === "bias" ? "bias" : "gcd";
+    const maxVarRaw = parseInt(document.getElementById("dgMaxVar").value, 10);
+    const maxVar = Number.isFinite(maxVarRaw) && maxVarRaw > 0 ? maxVarRaw : 0;
+    const maxExtraRaw = parseInt(document.getElementById("dgMaxExtra").value, 10);
+    const maxExtra = Number.isFinite(maxExtraRaw) && maxExtraRaw > 0 ? maxExtraRaw : 0;
+    const speciesKey = mode === "aa" ? document.getElementById("dgSpecies").value : null;
+    const raw = document.getElementById("dgInput").value;
+
+    document.getElementById("dgStats").style.display = "none";
+    document.getElementById("dgResultCard").style.display = "none";
+    document.getElementById("dgAaGcdCard").style.display = "none";
+    const summary = document.getElementById("dgSummary");
+    summary.style.display = "block";
+    summary.innerHTML = "⏳ 正在计算简并方案…";
+    const btn = document.getElementById("dgRunBtn");
+    btn.disabled = true;
+
+    setTimeout(() => {
+        try {
+            if (mode === "aa" && strategy === "gcd") {
+                const run = dgAaGcdDesign(raw, maxVar, maxExtra);
+                dgLastRun = run;
+                dgRenderAaGcd(run);
+            } else {
+                const run = dgCompute(raw, mode, maxVar, speciesKey, maxExtra);
+                dgLastRun = run;
+                dgRenderResults(run);
+            }
+        } catch (e) {
+            dgShowError(e.message || String(e));
+        } finally {
+            btn.disabled = false;
+        }
+    }, 0);
+}
+
+function dgBuildCsvText(run) {
+    const lines = ["方案,序号,简并模式,覆盖输入数,唯一序列数,简并度,可变位点,覆盖ID,额外组合"];
+    const add = (label, sol) => {
+        sol.forEach((c, idx) => {
+            const ids = dgCoverageIds(c, run.unique);
+            lines.push([
+                label, idx + 1, c.pattern, ids.length, c.cover.length,
+                c.degeneracy, dgVarPosText(c), ids.join(";"), c.extra || 0
+            ].map(dgCsvCell).join(","));
+        });
+    };
+    add("分区", run.partition.solution);
+    add("覆盖", run.cover.solution);
+    return lines.join("\r\n");
+}
+
+function dgBuildFastaText(run) {
+    const out = [];
+    const add = (label, sol) => {
+        sol.forEach((c, idx) => {
+            const ids = dgCoverageIds(c, run.unique).join("|");
+            out.push(">" + label + "_" + (idx + 1) + " coverage=" + c.cover.length +
+                " degeneracy=" + c.degeneracy + " extra=" + (c.extra || 0) + " ids=" + ids);
+            out.push(c.pattern);
+        });
+    };
+    add("partition", run.partition.solution);
+    add("cover", run.cover.solution);
+    return out.join("\n");
+}
+
+function dgBuildCopyText(run) {
+    const speciesLabel = run.mode === "aa"
+        ? ((SPECIES[run.speciesKey] && SPECIES[run.speciesKey].label) || run.speciesKey)
+        : "";
+    const lines = [];
+    lines.push("简并序列设计结果");
+    lines.push("模式: " + (run.mode === "aa" ? "氨基酸（反向翻译为 DNA）" : "核酸"));
+    if (run.mode === "aa") lines.push("密码子偏好: " + speciesLabel);
+    lines.push("输入序列: " + run.entries.length + " 条，唯一序列: " + run.unique.length +
+        " 条，压缩长度: " + run.length + " nt");
+    lines.push("宽松度: 每条模式最多 " + run.maxExtra + " 条额外组合" +
+        (run.maxExtra === 0 ? "（严格模式）" : ""));
+    if (run.hasIupac) lines.push("IUPAC 输入: 已展开为 " + run.unique.length + " 条具体序列");
+    const partitionExtra = run.partition.solution.reduce((s, c) => s + (c.extra || 0), 0);
+    const coverExtra = run.cover.solution.reduce((s, c) => s + (c.extra || 0), 0);
+    lines.push("分区模式: " + run.partition.solution.length + " 条（" +
+        (run.partition.exact ? "已证明最少" : "启发式") + "，总额外 " + partitionExtra + "）");
+    lines.push("覆盖模式: " + run.cover.solution.length + " 条（" +
+        (run.cover.exact ? "已证明最少" : "启发式") + "，总额外 " + coverExtra + "）");
+    lines.push("");
+    lines.push(dgBuildFastaText(run));
+    return lines.join("\n");
+}
+
+function dgExportCsv() {
+    if (!dgLastRun) { alert("请先运行简并设计。"); return; }
+    const text = dgLastRun.strategy === "gcd"
+        ? dgAaGcdBuildCsvText(dgLastRun)
+        : dgBuildCsvText(dgLastRun);
+    const blob = new Blob(["\ufeff" + text], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = dgLastRun.strategy === "gcd" ? "degenerate_codon.csv" : "degenerate_design.csv";
+    a.click();
+    URL.revokeObjectURL(a.href);
+}
+
+function dgExportFasta() {
+    if (!dgLastRun) { alert("请先运行简并设计。"); return; }
+    const text = dgLastRun.strategy === "gcd"
+        ? dgAaGcdBuildFastaText(dgLastRun)
+        : dgBuildFastaText(dgLastRun);
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = dgLastRun.strategy === "gcd" ? "degenerate_codon.fasta" : "degenerate_design.fasta";
+    a.click();
+    URL.revokeObjectURL(a.href);
+}
+
+function dgCopyResults() {
+    if (!dgLastRun) { alert("请先运行简并设计。"); return; }
+    if (!navigator.clipboard) { alert("当前浏览器不支持剪贴板。"); return; }
+    const text = dgLastRun.strategy === "gcd"
+        ? dgAaGcdBuildCopyText(dgLastRun)
+        : dgBuildCopyText(dgLastRun);
+    navigator.clipboard.writeText(text)
+        .then(() => alert("已复制"))
+        .catch(() => alert("复制失败，请手动选择结果文本。"));
+}
+
+window.dgOnModeChange = dgOnModeChange;
+window.runDegenDesign = runDegenDesign;
+window.loadDegenExample = loadDegenExample;
+window.clearDegenResults = clearDegenResults;
+window.dgExportCsv = dgExportCsv;
+window.dgExportFasta = dgExportFasta;
+window.dgCopyResults = dgCopyResults;
 
 window.calcTm = calcTm;
 window.downloadTmCsv = downloadTmCsv;
