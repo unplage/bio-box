@@ -1,6 +1,6 @@
 "use strict";
 const CACHE_PREFIX = "antibody-engineering-";
-const CACHE = CACHE_PREFIX + "v9";
+const CACHE = CACHE_PREFIX + "v10";
 const ASSETS = [
   "./",
   "./index.html",
@@ -47,6 +47,6 @@ self.addEventListener("fetch", (e) => {
         }
         return res;
       })
-    ).catch(() => caches.open(CACHE).then((c) => c.match("./index.html")))
+    ).catch(() => caches.open(CACHE).then((c) => c.match("./index.html")).then((r) => r || Response.error()))
   );
 });

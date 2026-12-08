@@ -21,9 +21,9 @@
 
 | 模块 | 内容 |
 |:---|:---|
-| **00 抗体基础** | IgG 结构、Fab/Fc/Fv/scFv/VHH；FR/CDR；IMGT 与 Kabat 编号（含 Chothia/AbM/Martin）；编号在工程化与 QC 中的选择；Vernier zone、VH/VL 界面、canonical 残基、VHH hallmark |
+| **00 抗体基础** | IgG 结构、Fab/Fc/Fv/scFv/VHH；FR/CDR；IMGT 与 Kabat 编号（另附 Chothia/AbM 与 Martin/Enhanced Chothia 说明）；编号在工程化与 QC 中的选择；Vernier zone、VH/VL 界面、canonical 残基、VHH hallmark |
 | **01 抗体人源化** | 免疫原性与人源化目标；实验筛选（germline 比对 → 简并碱基 → 建库 → 多轮淘选 → 测序 → 回复突变/保留人源决策）；计算设计（CDR 移植四步）；**以 WeMol 为首选主设计**，BioPhi 做独立人源度交叉验证，本地 Humanization 仅作辅助复核（仍在完善中）；人源度（germline/CVI/OASis/Sapiens）与结构/可开发性 QC 清单 |
-| **辅助分析模块** | 本机 Humanization 流水线附带的辅助模块，按需用于复核 WeMol 结果：人源度评分、稳定性预测（ThermoMPNN）、免疫原性、BioPhi 交叉验证、IgFold/Boltz-2 结构预测、PTM 暴露、pI/电荷、TAP 可开发性、ProteinMPNN 适配器；并说明专利/USAN/粘度/溶解度属于延伸检查而非培训主线 |
+| **辅助分析模块** | 本机 Humanization 流水线附带的辅助模块，按需用于复核 WeMol 结果：人源度评分、稳定性预测（ThermoMPNN）、免疫原性、BioPhi 交叉验证、IgFold/Boltz-2 结构预测、PTM 暴露、pI/电荷、TAP 可开发性、ProteinMPNN 适配器 |
 | **02 亲和力成熟** | 虚拟亲和力成熟（结构/能量与 AI 方法）；实验筛选（CDR 简并建库、噬菌体多轮淘选、复筛与测序）；Golden Gate 一锅法建库；`tools/maturation/` 三件套引物工具 |
 | **03 AI 序列设计** | ProteinMPNN 的消息传递 + 随机顺序自回归原理；ThermoMPNN 的 ΔΔG 预测；在 CDR 生成、框架稳定化、去 PTM、与 RFdiffusion/AntiFold 联用中的应用与边界 |
 | **04 工具导航** | 蛋白分析、抗体编号与分区、多序列比对、建库引物；外部编号工具与平台；按任务选工具的决策表 |
@@ -33,7 +33,7 @@
 
 - 左侧固定目录 + 滚动高亮（Scrollspy）+ 阅读进度条 + 全文阅读时间估算。
 - **目录搜索与折叠**：按 `/` 聚焦搜索框，实时筛选章节；分组标题可点击/回车折叠，滚动时自动展开当前组。
-- **键盘可达性**：编号切换、CDR 移植 stepper 支持方向键/Home/End 切换；`Esc` 关闭大图与侧栏，`Home` 回到顶部。
+- **键盘可达性**：编号切换、CDR 移植 stepper 支持方向键/Home/End 切换；`Esc` 关闭大图与侧栏，`Home` 在正文中回到顶部（在编号/stepper 内用于切换）。
 - **IMGT / Kabat / Chothia / AbM 编号切换**：动态重绘 VH 的 FR/CDR 分区图，并同步高亮 CDR 边界表；打印时自动输出全部四套静态图。
 - CDR 移植四步 stepper；可开发性 QC 勾选清单（仅本地交互，不上传）。
 - 全部配图为内联 SVG（抗体 Y 形结构、FR/CDR 线性排布、Golden Gate 组装、ProteinMPNN 消息传递），点击可放大，离线可用。
@@ -83,6 +83,6 @@ node tools/antibody-engineering/tests/run.js
 
 ## 内容口径与免责声明
 
-- 编号范围、CDR 边界以 IMGT、Kabat、Chothia、AbM 的经典定义为准；不同软件（ANARCI、IgBLAST、IMGT/V-QUEST）在个别边界上可能有细微差异，正式报告应注明所用方案与工具版本。
+- 编号范围、CDR 边界以 IMGT、Kabat、Chothia、AbM 的经典定义为准，Martin/Enhanced Chothia 作为补充说明；不同软件（ANARCI、IgBLAST、IMGT/V-QUEST）在个别边界上可能有细微差异，正式报告应注明所用方案与工具版本。
 - 人源化、亲和力成熟与 AI 设计结论均需实验验证；本页不构成医疗、注册或投资建议。
 - 外部工具与平台名称归各自权利人所有；链接仅指向官方或长期维护入口。
