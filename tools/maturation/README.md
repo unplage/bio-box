@@ -9,7 +9,7 @@
 | `bsaitest.html` | BsaI 酶切位点重复分析：统计 DNA 序列中各 4-mer 在 BsaI 位点数据库中的出现频率 |
 | `NNKprimer.html` | NNK 引物生成器：由编码区序列生成所有可能的 NNK 突变引物组合 |
 | `2edmaturation.html` | 2ED Maturation 反向引物：截取 NNK 前 24 bp 计算 Tm 并生成反向互补引物 |
-| `3rdmaturation.html` | 3RD Maturation 正向引物：截取 NNK 后 24 bp 计算 Tm 并生成从头到截取末端的正向序列 |
+| `3rdmaturation.html` | 3RD Maturation 正向引物：截取最后一个 NNK 后 24 bp 计算 Tm 并生成从头到截取末端的正向序列 |
 
 ## 使用方法
 
@@ -58,8 +58,8 @@ open tools/maturation/2edmaturation.html
 open tools/maturation/3rdmaturation.html
 ```
 
-1. 粘贴含 NNK 的 DNA 序列，每行一条（NNK 不区分大小写）
+1. 粘贴含 NNK 的 DNA 序列，每行一条（NNK 不区分大小写，取最后一个）
 2. 点击「Process」
 3. 下载 `primers.txt`（正向引物）与 `tm_values.txt`（Tm 数据）
 
-计算说明：截取 NNK 后 24 个碱基（不足 24 bp 时取剩余部分并提示）计算 Tm；正向引物为从序列第 1 个碱基到截取末端的序列（含 NNK）。Tm 参数与 2ED 一致。
+计算说明：截取最后一个 NNK 后 24 个碱基（不足 24 bp 时取剩余部分并提示）计算 Tm；正向引物为从序列第 1 个碱基到截取末端的序列（含 NNK）。Tm 参数与 2ED 一致。

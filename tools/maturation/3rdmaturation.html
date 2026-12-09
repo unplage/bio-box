@@ -77,11 +77,11 @@
 <body>
 <div class="container">
     <h1>🧬 3RD Maturation - Forward Primer Generator</h1>
-    <p class="sub">输入含 NNK 的序列，截取 NNK 后24个碱基计算Tm值，并生成从头到截取位置的正向序列</p>
+    <p class="sub">输入含 NNK 的序列，截取最后一个 NNK 后24个碱基计算Tm值，并生成从头到截取位置的正向序列</p>
 
     <div class="help">
-        <b>使用说明：</b>在下方粘贴 DNA 序列（每行一条），序列中需包含 <code>NNK</code>（不区分大小写）。
-        程序将截取 NNK 后24个碱基计算Tm值（不足24bp时取剩余部分并提示），
+        <b>使用说明：</b>在下方粘贴 DNA 序列（每行一条），序列中需包含 <code>NNK</code>（不区分大小写，取<b>最后一个</b> NNK）。
+        程序将截取最后一个 NNK 后24个碱基计算Tm值（不足24bp时取剩余部分并提示），
         并生成从序列第1个碱基到截取末端的正向序列（含 NNK）。
     </div>
 
@@ -201,14 +201,13 @@ function doProcess() {
 
     for (let i = 0; i < lines.length; i++) {
         const line = lines[i];
-        const m = line.match(/NNK/i);
-        if (!m) {
+        const nnkPos = line.toUpperCase().lastIndexOf('NNK');
+        if (nnkPos === -1) {
             warnings.push("第 " + (i + 1) + " 条序列未找到 NNK: " + line.substring(0, 30) + (line.length > 30 ? "..." : ""));
             continue;
         }
-        const nnkPos = m.index;
 
-        // 截取 NNK 后24个碱基（不足则取剩余部分）
+        // 截取最后一个 NNK 后24个碱基（不足则取剩余部分）
         const tStart = nnkPos + 3;
         const tEnd = Math.min(line.length, tStart + 24);
         const truncatedSeq = line.substring(tStart, tEnd);
@@ -260,7 +259,7 @@ function doProcess() {
     document.getElementById("tab0").innerHTML = html0;
 
     // Tab 1: Tm details
-    let html1 = '<table><thead><tr><th>#</th><th>Tm (°C)</th><th>NNK 后截取序列</th><th>正向引物</th></tr></thead><tbody>';
+    let html1 = '<table><thead><tr><th>#</th><th>Tm (°C)</th><th>最后 NNK 后截取序列</th><th>正向引物</th></tr></thead><tbody>';
     lastTmData.forEach((d, i) => {
         const tmClass = d.tm >= 55 && d.tm <= 65 ? 'tm-good' : (d.tm >= 50 && d.tm < 70 ? 'tm-warn' : 'tm-bad');
         html1 += '<tr><td>' + (i + 1) + '</td>' +
