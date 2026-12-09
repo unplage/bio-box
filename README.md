@@ -15,6 +15,7 @@
 | 🧪 NNK 引物生成器 | `tools/maturation/NNKprimer.html` | 输入编码区序列，生成 NNK 突变引物组合 |
 | 🧬 His-mut 多点组氨酸突变引物 | `tools/his-mut/Hismut.html` | 从 FASTA 定位突变点，生成组氨酸突变引物 |
 | 🔬 2ED Maturation 反向引物 | `tools/maturation/2edmaturation.html` | 截取 NNK 前24bp 计算 Tm，生成反向互补引物 |
+| 🔬 3RD Maturation 正向引物 | `tools/maturation/3rdmaturation.html` | 截取 NNK 后24bp 计算 Tm，生成从头到截取末端的正向序列 |
 | 📊 CDR 序列提取工具 | `tools/mab-db/CDR-extract-V1.2.1-260618.py` | 从 Excel/CSV 提取 CDR 序列 |
 | 🔍 CDR 搜索工具 | `tools/mab-db/igblast-solo-SQLite260618-V1.3.2.py` | SQLite 数据库搜索 CDR 区域 |
 | 🧮 引物 Tm 值计算器 | `tools/Tm-calculate/primer_Tm-calculator.py` | 批量计算引物 Tm 值 |
